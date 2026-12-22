@@ -4,16 +4,16 @@
   --font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
 
-  --bg: #171c24;
-  --bg-soft: #1b222c;
-  --surface: #202733;
-  --surface-2: #252e3a;
-  --surface-3: #2e3947;
+  --bg: #101820;
+  --bg-soft: #141e28;
+  --surface: #192530;
+  --surface-2: #202d39;
+  --surface-3: #293847;
   --line: rgba(193, 209, 228, 0.13);
   --line-2: rgba(193, 209, 228, 0.23);
-  --text: #f1eee8;
-  --text-2: #b6bfcc;
-  --muted: #929eaf;
+  --text: #edf3f7;
+  --text-2: #b2bfcd;
+  --muted: #8e9dae;
 
   --accent: #65d5b2;
   --accent-rgb: 101, 213, 178;
@@ -22,9 +22,9 @@
   --accent-soft: rgba(101, 213, 178, 0.12);
   --glow: rgba(101, 213, 178, 0.24);
 
-  --heat-0: #2a3542;
-  --heat-1: #23483e;
-  --heat-2: #32755b;
+  --heat-0: #253342;
+  --heat-1: #204439;
+  --heat-2: #306e54;
   --heat-3: #49a67e;
   --heat-4: #79d9ae;
 
