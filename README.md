@@ -36,7 +36,15 @@ readingTime: 5
 - 项目数据：`src/lib/projects.ts`
 - 文章内容：`content/posts/*.mdx`
 
-部署前，把代码中的 `https://edisonchai.com` 改为你的正式域名；随后导入 Git 仓库到 Vercel 即可。当前版本没有运行时环境变量。内容仓库已独立在 `src/lib/content.ts`，后续可以保持同一接口替换为 Notion、Supabase 或其他 CMS。
+## 公网部署与内容管理
+
+后台入口为 `/admin`，通过 `ADMIN_PASSWORD` 登录。文章、项目、资讯、阅读连载、媒体和评论均使用文件存储。此版本适用于单实例、持久磁盘部署。无持久磁盘的无服务器环境不能可靠保存后台修改。
+
+生产环境设置 `CONTENT_STORAGE_DIR` 和 `MEDIA_STORAGE_DIR` 为已挂载的绝对路径。启动前将仓库的 `content/` 和 `public/media/` 分别复制到对应目录。配置 `ADMIN_PASSWORD`、`GITHUB_TOKEN` 和 `REVALIDATE_SECRET`，密钥仅放服务端。媒体目录通过 `/media/文件名` 提供访问。生产写入默认要求持久化配置。
+
+内容更新前会在内容目录的 `.history/` 保存旧文件。备份整个内容与媒体目录时，设置 `BACKUP_DIR` 为独立备份卷的绝对路径，执行 `npm run backup:content`。建议用系统定时任务执行并定期演练恢复。恢复时先停止服务，备份当前数据，再从备份目录恢复所需文件并启动服务。
+
+登录限速仅在单进程内生效，需由反向代理覆盖客户端的 `X-Forwarded-For`。多实例部署前需要共享数据库、对象存储和共享限速服务。当前尚未接入 PostgreSQL 或云对象存储。请将站点域名配置为正式域名，并启用 HTTPS。
 
 ## 质量检查
 

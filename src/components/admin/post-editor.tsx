@@ -23,6 +23,7 @@ type Props = {
   categories: string[];
   isNew: boolean;
   savedNotice?: NoticeKind | null;
+  section?: "posts" | "news";
 };
 
 function noticeFor(kind: NoticeKind, slug: string): SavedNotice {
@@ -43,7 +44,7 @@ function noticeFor(kind: NoticeKind, slug: string): SavedNotice {
       };
 }
 
-export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
+export function PostEditor({ initial, categories, isNew, savedNotice, section = "posts" }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<Article>(initial);
   const [error, setError] = useState("");
@@ -62,7 +63,7 @@ export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
     setError("");
     setSaved(null);
     try {
-      const res = await fetch("/api/admin/posts", {
+      const res = await fetch(`/api/admin/${section}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...form, draft, isNew }),
@@ -75,7 +76,7 @@ export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
       const data = (await res.json()) as { slug: string };
       if (isNew) {
         // 新建：跳到规范化后的编辑页，并通过 query 带回保存反馈
-        router.push(`/admin/posts/${encodeURIComponent(data.slug)}?saved=${draft ? "draft" : "published"}`);
+        router.push(`/admin/${section}/${encodeURIComponent(data.slug)}?saved=${draft ? "draft" : "published"}`);
       } else {
         // 编辑：留在当前页，显示带快捷入口的反馈并刷新服务端数据
         setSaved(noticeFor(draft ? "draft" : "published", data.slug));
@@ -103,7 +104,7 @@ export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
             href={
               form.draft
                 ? `/admin/preview/${encodeURIComponent(form.slug)}`
-                : `/blog/${encodeURIComponent(form.slug)}`
+                : `/${section === "news" ? "news" : "blog"}/${encodeURIComponent(form.slug)}`
             }
             {...(form.draft ? {} : { target: "_blank", rel: "noreferrer" })}
             className="form-state-link"
@@ -134,6 +135,18 @@ export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
         <label>正文（Markdown）</label>
         <MarkdownEditor value={form.body} onChange={(v) => set("body", v)} />
       </div>
+      {section === "news" && <div className="field">
+        <label>媒体附件</label>
+        {form.media.map((media, index) => <div className="form-row" key={index}>
+          <select aria-label="媒体类型" value={media.type} onChange={(e) => set("media", form.media.map((m, i) => i === index ? { ...m, type: e.target.value as typeof m.type } : m))}>
+            <option value="image">图片</option><option value="audio">音频</option><option value="video">视频</option>
+          </select>
+          <input aria-label="媒体路径" placeholder="从媒体库复制路径" value={media.src} onChange={(e) => set("media", form.media.map((m, i) => i === index ? { ...m, src: e.target.value } : m))} />
+          <input aria-label="媒体说明" placeholder="媒体说明" value={media.alt} onChange={(e) => set("media", form.media.map((m, i) => i === index ? { ...m, alt: e.target.value } : m))} />
+          <button type="button" onClick={() => set("media", form.media.filter((_, i) => i !== index))}>移除</button>
+        </div>)}
+        <button type="button" className="btn btn-secondary" onClick={() => set("media", [...form.media, { type: "image", src: "", alt: "" }])}>添加媒体附件</button>
+      </div>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {saved && (
         <div className="form-success" role="status" aria-live="polite">
@@ -160,7 +173,7 @@ export function PostEditor({ initial, categories, isNew, savedNotice }: Props) {
           {saving ? "保存中…" : isNew ? "保存草稿" : "更新草稿"}
         </button>
         <Link href="/admin" className="btn btn-ghost">退出编辑</Link>
-        {!isNew && <DeletePostButton slug={form.slug} title={form.title} variant="button" redirectTo="/admin" />}
+        {!isNew && <DeletePostButton slug={form.slug} title={form.title} variant="button" redirectTo={section === "news" ? "/admin/news" : "/admin"} endpoint={`/api/admin/${section}`} noun={section === "news" ? "资讯" : "文章"} />}
       </div>
     </div>
   );

@@ -3,8 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Project } from "./projects";
 import { assertSafeSlug, decodeRouteSlug } from "./content/slug";
+import { contentPath, assertWritableStorage } from "@/lib/storage-paths";
+import { snapshotFile } from "@/lib/content-snapshots";
 
-const file = path.join(process.cwd(), "content/projects.json");
+const file = contentPath("projects.json");
 
 function read(): Project[] {
   if (!fs.existsSync(file)) return [];
@@ -17,6 +19,8 @@ function read(): Project[] {
 }
 
 function write(items: Project[]): void {
+  assertWritableStorage();
+  snapshotFile(file, "projects");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(items, null, 2)}\n`, "utf8");
 }

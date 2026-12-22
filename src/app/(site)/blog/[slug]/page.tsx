@@ -11,6 +11,8 @@ import { TableOfContents } from "@/components/article/toc";
 import { MediaFigure } from "@/components/media/media-figure";
 import { AudioPlayer } from "@/components/media/audio-player";
 import { VideoPlayer } from "@/components/media/video-player";
+import { ArticleSpeaker } from "@/components/article/article-speaker";
+import { CommentSection } from "@/components/comments/comment-section";
 
 export function generateStaticParams() {
   return articles().map((x) => ({ slug: x.slug }));
@@ -53,6 +55,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
           <img src="/avatar.jpg" alt="" />
           <span className="who"><b>Edison Chai</b><span>{post.date} · {post.readingTime} 分钟阅读</span></span>
         </div>
+        <ArticleSpeaker title={post.title} description={post.description} body={post.body} />
       </header>
 
       {post.cover && <div className="article-cover"><MediaFigure src={post.cover} alt={post.coverAlt ?? ""} /></div>}
@@ -96,6 +99,8 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
         </div>
         <TableOfContents items={toc} />
       </div>
+
+      <CommentSection targetType="post" targetSlug={post.slug} />
     </article>
   );
 }

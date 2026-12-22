@@ -7,7 +7,9 @@ import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
 
 const links = [
+  { href: "/news", label: "资讯" },
   { href: "/blog", label: "文章" },
+  { href: "/reading", label: "阅读" },
   { href: "/projects", label: "项目" },
   { href: "/about", label: "关于" },
 ];

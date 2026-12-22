@@ -2,8 +2,10 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { mediaAssetSchema, type MediaAsset } from "./types";
+import { contentPath, assertWritableStorage } from "@/lib/storage-paths";
+import { snapshotFile } from "@/lib/content-snapshots";
 
-const file = path.join(process.cwd(), "content", "media", "manifest.json");
+const file = contentPath("media", "manifest.json");
 
 export function readManifest(): MediaAsset[] {
   if (!fs.existsSync(file)) return [];
@@ -19,6 +21,8 @@ export function readManifest(): MediaAsset[] {
 }
 
 export function writeManifest(items: MediaAsset[]) {
+  assertWritableStorage();
+  snapshotFile(file, "media-manifest");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(items, null, 2) + "\n", "utf8");
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { projectRepository } from "@/lib/project-repository";
+import { CommentSection } from "@/components/comments/comment-section";
 
 export const dynamic = "force-dynamic";
 
@@ -108,6 +109,8 @@ export default async function ProjectDetailPage({ params }: Props) {
           )}
         </aside>
       </article>
+
+      <CommentSection targetType="project" targetSlug={project.slug} />
     </>
   );
 }

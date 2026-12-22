@@ -23,8 +23,10 @@ export default function About() {
         </div>
         <aside>
           <div className="about-card">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/avatar.jpg" alt="Edison 的照片" />
+            <div className="about-avatar">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/avatar.jpg" alt="Edison 的照片" />
+            </div>
             <h3>Edison Chai</h3>
             <p>银川 · 写代码，也写下长期思考</p>
           </div>

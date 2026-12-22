@@ -4,8 +4,10 @@ import path from "node:path";
 import matter from "gray-matter";
 import { articleSchema, type Article, type ContentRepository } from "./types";
 import { assertSafeSlug, decodeRouteSlug } from "./slug";
+import { contentPath, assertWritableStorage } from "@/lib/storage-paths";
+import { snapshotFile } from "@/lib/content-snapshots";
 
-const dir = path.join(process.cwd(), "content/posts");
+const dir = contentPath("posts");
 
 function normalizeDates(data: Record<string, unknown>) {
   const asDate = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : v);
@@ -60,16 +62,20 @@ export class FileContentRepository implements ContentRepository {
   }
 
   async save(article: Article): Promise<void> {
+    assertWritableStorage();
     // 兜底：无论调用方是谁，slug 含路径分隔符/.. 一律拒绝，防止写入内容目录之外
     assertSafeSlug(article.slug);
     fs.mkdirSync(dir, { recursive: true });
+    snapshotFile(path.join(dir, `${article.slug}.mdx`), "posts");
     fs.writeFileSync(path.join(dir, `${article.slug}.mdx`), serialize(article), "utf8");
   }
 
   async remove(slug: string): Promise<void> {
+    assertWritableStorage();
     const resolved = decodeRouteSlug(slug);
     assertSafeSlug(resolved);
     const file = path.join(dir, `${resolved}.mdx`);
+    snapshotFile(file, "posts");
     if (fs.existsSync(file)) fs.unlinkSync(file);
   }
 

@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { newsItem } from "@/lib/news";
+import { MarkdownContent } from "@/components/reading/markdown-content";
+import { MediaFigure } from "@/components/media/media-figure";
+import { AudioPlayer } from "@/components/media/audio-player";
+import { VideoPlayer } from "@/components/media/video-player";
+import { ArticleSpeaker } from "@/components/article/article-speaker";
+import { ReadingProgress } from "@/components/article/reading-progress";
+import { CommentSection } from "@/components/comments/comment-section";
+
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const item = newsItem((await params).slug);
+  return item ? { title: item.title, description: item.description } : {};
+}
+
+export default async function NewsDetail({ params }: Props) {
+  const item = newsItem((await params).slug);
+  if (!item) notFound();
+  return (
+    <article className="news-section">
+      <ReadingProgress />
+      <Link href="/news">← 返回资讯</Link>
+      <header className="article-head">
+        <p className="news-meta">{item.category} · {item.date}</p>
+        <h1>{item.title}</h1><p>{item.description}</p>
+        <ArticleSpeaker title={item.title} description={item.description} body={item.body} />
+      </header>
+      <div className="news-body prose">
+        {item.cover && <MediaFigure src={item.cover} alt={item.coverAlt ?? ""} />}
+        <MarkdownContent content={item.body} />
+        {item.media.map((media, index) => media.type === "image" ? <MediaFigure key={index} src={media.src} alt={media.alt} caption={media.caption} /> : media.type === "audio" ? <AudioPlayer key={index} src={media.src} title={media.alt || "音频"} /> : <VideoPlayer key={index} src={media.src} poster={media.poster} note={media.caption} />)}
+      </div>
+      <CommentSection targetType="news" targetSlug={item.slug} />
+    </article>
+  );
+}

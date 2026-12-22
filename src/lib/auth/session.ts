@@ -31,7 +31,9 @@ export function verifySessionToken(token: string | undefined) {
   const expected = sign(payload);
   if (sig.length !== expected.length) return false;
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return false;
-  return Date.now() - Number(payload) < SESSION_MAX_AGE * 1000;
+  const issued = Number(payload);
+  const age = Date.now() - issued;
+  return Number.isSafeInteger(issued) && age >= 0 && age < SESSION_MAX_AGE * 1000;
 }
 
 export async function isAuthenticated() {
