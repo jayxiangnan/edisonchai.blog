@@ -1,6 +1,6 @@
 import "server-only";
-import fs from "node:fs";
 import path from "node:path";
+import { mediaInfo } from "@/lib/database/store";
 import type { Article } from "@/lib/content/types";
 import { readManifest } from "./manifest";
 
@@ -8,7 +8,6 @@ import { readManifest } from "./manifest";
 export function validateMediaReferences(articles: Article[]): string[] {
   const errors: string[] = [];
   const assets = readManifest();
-  const publicDir = path.join(process.cwd(), "public");
 
   for (const article of articles) {
     const refs = [...article.media];
@@ -24,8 +23,7 @@ export function validateMediaReferences(articles: Article[]): string[] {
         errors.push(`${article.slug}: 媒体 ${ref.src} 不在清单中`);
         continue;
       }
-      const disk = path.join(publicDir, asset.path.replace(/^\//, ""));
-      if (!fs.existsSync(disk)) {
+      if (!mediaInfo(path.basename(asset.path))) {
         errors.push(`${article.slug}: 媒体文件缺失 ${asset.path}`);
       }
     }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
-import { fileRepository } from "@/lib/content/file-repository";
+import { databaseContentRepository } from "@/lib/content/database-repository";
 import { parseHeadings } from "@/lib/toc";
 import { mdxComponents } from "@/components/article/mdx-components";
 import { TableOfContents } from "@/components/article/toc";
@@ -18,7 +18,7 @@ export default async function DraftPreviewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = fileRepository.draft(slug);
+  const post = databaseContentRepository.draft(slug);
   if (!post) notFound();
 
   const { content } = await compileMDX({

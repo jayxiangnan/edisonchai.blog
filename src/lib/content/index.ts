@@ -1,8 +1,8 @@
 import "server-only";
-import { fileRepository } from "./file-repository";
+import { databaseContentRepository } from "./database-repository";
 import type { Article } from "./types";
 
-export const repository = fileRepository;
+export const repository = databaseContentRepository;
 
 export function articles(): Article[] {
   return repository.articles();

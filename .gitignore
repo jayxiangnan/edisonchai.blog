@@ -10,3 +10,9 @@ out/
 # Local tooling
 *.tsbuildinfo
 .DS_Store
+
+# Persistent local database and SQLite sidecars
+.data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

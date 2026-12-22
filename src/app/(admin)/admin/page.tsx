@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { fileRepository } from "@/lib/content/file-repository";
+import { databaseContentRepository } from "@/lib/content/database-repository";
 import { isAuthenticated } from "@/lib/auth/session";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { DeletePostButton } from "@/components/admin/delete-post-button";
@@ -16,7 +16,7 @@ export default async function AdminHome({
 }) {
   const { status } = await searchParams;
   const authed = await isAuthenticated();
-  const all = authed ? fileRepository.all() : [];
+  const all = authed ? databaseContentRepository.all() : [];
   const draftCount = all.filter((item) => item.draft).length;
   const publishedCount = all.length - draftCount;
   const filter: StatusFilter =
@@ -48,6 +48,7 @@ export default async function AdminHome({
           <Link href="/admin/projects" className="btn btn-secondary btn-sm">项目管理</Link>
           <Link href="/admin/media" className="btn btn-secondary btn-sm">媒体库</Link>
           <Link href="/admin/comments" className="btn btn-secondary btn-sm">评论管理</Link>
+          <Link href="/admin/profile" className="btn btn-secondary btn-sm">站点资料</Link>
           <LogoutButton />
         </div>
       </div>

@@ -24,18 +24,20 @@ export type UploadTicket = {
 };
 
 export interface StorageProvider {
-  signUpload(input: {
-    name: string;
-    mime: string;
-    size: number;
-  }): Promise<UploadTicket>;
+  signUpload(input: { name: string; mime: string; size: number }): Promise<UploadTicket>;
   remove(path: string): Promise<void>;
   url(path: string): string;
 }
 
 export const MEDIA_LIMITS = {
-  image: { max: 10 * 1024 * 1024, mime: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"] },
-  audio: { max: 50 * 1024 * 1024, mime: ["audio/mpeg", "audio/mp4", "audio/webm", "audio/wav", "audio/ogg"] },
+  image: {
+    max: 10 * 1024 * 1024,
+    mime: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"],
+  },
+  audio: {
+    max: 50 * 1024 * 1024,
+    mime: ["audio/mpeg", "audio/mp4", "audio/webm", "audio/wav", "audio/ogg"],
+  },
   video: { max: 200 * 1024 * 1024, mime: ["video/mp4", "video/webm", "application/x-mpegURL"] },
 } as const;
 

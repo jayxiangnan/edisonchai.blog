@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { article, articles } from "@/lib/content";
+import { article } from "@/lib/content";
 import { neighbors, relatedPosts } from "@/lib/posts";
 import { parseHeadings } from "@/lib/toc";
 import { mdxComponents } from "@/components/article/mdx-components";
@@ -13,10 +13,6 @@ import { AudioPlayer } from "@/components/media/audio-player";
 import { VideoPlayer } from "@/components/media/video-player";
 import { ArticleSpeaker } from "@/components/article/article-speaker";
 import { CommentSection } from "@/components/comments/comment-section";
-
-export function generateStaticParams() {
-  return articles().map((x) => ({ slug: x.slug }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

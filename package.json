@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate:content": "NODE_OPTIONS='--conditions=react-server' tsx scripts/validate-content.ts",
+    "validate:content": "NODE_OPTIONS='--conditions=react-server --import=tsx' node scripts/validate-content.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate": "npm run typecheck && npm run validate:content && npm run lint",
-    "backup:content": "node scripts/backup-content.mjs"
+    "backup:content": "node scripts/backup-content.mjs",
+    "migrate:database": "NODE_OPTIONS='--conditions=react-server --import=tsx' node scripts/migrate-database.ts",
+    "test:database": "NODE_OPTIONS='--conditions=react-server --import=tsx' node scripts/test-database.ts"
   },
   "dependencies": {
     "@next/mdx": "^16.3.5",
@@ -39,5 +41,8 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

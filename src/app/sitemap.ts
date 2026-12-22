@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import type { MetadataRoute } from "next";
 import { articles } from "@/lib/content";
 import { readingRepository } from "@/lib/reading/repository";

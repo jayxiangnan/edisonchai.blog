@@ -26,6 +26,6 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "File too large" }, { status: 413 });
   }
 
-  localProvider.write(key, bytes);
+  localProvider.write(key, bytes, mime);
   return NextResponse.json({ ok: true, path: `/media/${key}` });
 }

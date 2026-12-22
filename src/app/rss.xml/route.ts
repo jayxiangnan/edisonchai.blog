@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { articles } from "@/lib/content";
 import { site } from "@/lib/site";
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { fileRepository } from "@/lib/content/file-repository";
+import { databaseContentRepository } from "@/lib/content/database-repository";
 import { categories } from "@/lib/content";
 import { PostEditor } from "@/components/admin/post-editor";
 
@@ -13,7 +13,7 @@ type Props = {
 export default async function EditPostPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { saved } = await searchParams;
-  const post = fileRepository.draft(slug);
+  const post = databaseContentRepository.draft(slug);
   if (!post) notFound();
   const savedNotice = saved === "draft" || saved === "published" ? saved : null;
   return (
