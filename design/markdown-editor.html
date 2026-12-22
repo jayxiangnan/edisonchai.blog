@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Markdown 编辑器 · Lumen 设计稿</title>
+<style>
+  :root {
+    --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --bg: #07080d; --bg-soft: #0a0c12; --surface: #10131c; --surface-2: #151925; --surface-3: #1c2130;
+    --line: rgba(255,255,255,.075); --line-2: rgba(255,255,255,.14);
+    --text: #f2f5fb; --text-2: #a6aec2; --muted: #6f788d;
+    --accent: #4fd8e8; --accent-rgb: 79,216,232; --accent-2: #8b7cf6; --accent-soft: rgba(79,216,232,.12);
+    --ease: cubic-bezier(.22,.61,.36,1); --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
+  }
+  html[data-theme="light"] {
+    --bg: #f5f7fb; --bg-soft: #eef1f7; --surface: #fff; --surface-2: #f4f6fa; --surface-3: #eaeff6;
+    --line: rgba(13,20,32,.09); --line-2: rgba(13,20,32,.16);
+    --text: #0d1420; --text-2: #4a5568; --muted: #7b869a;
+    --accent: #0e9fb3; --accent-rgb: 14,159,179; --accent-2: #6d5ce7; --accent-soft: rgba(14,159,179,.1);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.6; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 640; letter-spacing: -.02em; }
+  .brand .mark { width: 18px; height: 18px; color: var(--accent); }
+  .theme-btn { padding: 6px 12px; font-size: 12px; color: var(--text-2); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 36px 28px 80px; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+  .page-head h1 { font-size: 26px; font-weight: 620; letter-spacing: -.03em; margin: 0; }
+  .page-head .sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .badge { display: inline-flex; padding: 4px 10px; border-radius: 20px; font-family: var(--font-mono); font-size: 10px; color: var(--accent); border: 1px solid rgba(var(--accent-rgb),.4); }
+  .badge.draft { color: #f0b455; border-color: rgba(240,180,85,.4); }
+  .badge.new { color: var(--accent-2); border-color: rgba(139,124,246,.45); }
+  .state-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); margin-bottom: 16px; }
+  .state-bar .meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
+  .state-bar .link { margin-left: auto; font-size: 11px; color: var(--muted); }
+  .field { display: grid; gap: 7px; }
+  .field label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .field input, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-family: var(--font-sans); font-size: 13px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .section-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin: 26px 0 10px; display: flex; align-items: center; gap: 8px; }
+  .section-label::before { content: ""; width: 14px; height: 1px; background: var(--accent); display: inline-block; }
+
+  /* ---- 编辑器 ---- */
+  .editor { border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.18); }
+  .editor-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .tool { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px; color: var(--text-2); background: transparent; border: 1px solid transparent; cursor: pointer; transition: all .16s var(--ease); }
+  .tool:hover { color: var(--text); background: var(--surface-3); border-color: var(--line); }
+  .tool svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tool-sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 6px; }
+  .tool-mode { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; font-family: var(--font-mono); font-size: 10px; color: var(--text-2); border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .tool-mode:hover { color: var(--text); }
+  .tool-mode.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(var(--accent-rgb),.3); }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+  .tool-fullscreen { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; font-family: var(--font-mono); font-size: 10px; color: var(--text-2); background: transparent; border: 1px solid transparent; border-radius: 7px; cursor: pointer; transition: all .16s var(--ease); }
+  .tool-fullscreen:hover, .tool-fullscreen.active { color: var(--accent); background: var(--accent-soft); border-color: rgba(var(--accent-rgb),.3); }
+  .tool-fullscreen svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .editor-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 420px; }
+  .pane { min-width: 0; display: flex; flex-direction: column; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .pane-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .04em; }
+  .pane-head .dot { display: inline-flex; align-items: center; gap: 6px; }
+  .pane-head .dot i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb),.6); }
+  .pane-head .dot.preview i { background: var(--accent-2); box-shadow: 0 0 8px rgba(139,124,246,.6); }
+
+  .source { flex: 1; width: 100%; min-height: 380px; padding: 18px 20px; border: 0; outline: none; resize: none; background: var(--bg-soft); color: var(--text); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.8; tab-size: 2; }
+  .source::selection { background: rgba(var(--accent-rgb),.25); }
+  .preview { flex: 1; padding: 18px 24px; background: var(--surface); overflow-y: auto; }
+  .preview :is(h2,h3,h4) { letter-spacing: -.02em; line-height: 1.35; }
+  .preview h2 { font-size: 20px; margin: 4px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .preview h3 { font-size: 16px; margin: 22px 0 10px; color: var(--text); }
+  .preview p { color: var(--text-2); font-size: 13.5px; line-height: 1.85; margin: 10px 0; }
+  .preview strong { color: var(--text); font-weight: 620; }
+  .preview a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(var(--accent-rgb),.4); }
+  .preview code { font-family: var(--font-mono); font-size: 12px; padding: 2px 6px; border-radius: 5px; background: var(--surface-3); color: var(--accent); }
+  .preview blockquote { margin: 14px 0; padding: 10px 16px; border-left: 2px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; color: var(--text-2); font-size: 13px; }
+  .preview ul { color: var(--text-2); font-size: 13.5px; padding-left: 22px; }
+  .preview li { margin: 5px 0; }
+  .preview .code-block { margin: 14px 0; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--bg-soft); }
+  .preview .code-block .head { display: flex; align-items: center; gap: 7px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .preview .code-block .head .dots { display: inline-flex; gap: 4px; }
+  .preview .code-block .head .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-2); }
+  .preview .code-block pre { margin: 0; padding: 14px 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--text-2); overflow-x: auto; }
+  .preview .tk-key { color: var(--accent-2); } .preview .tk-str { color: var(--accent); } .preview .tk-com { color: var(--muted); }
+  .preview hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+
+  .editor-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--surface-2); font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+  .editor-status .stat-left, .editor-status .stat-right { display: flex; align-items: center; gap: 16px; }
+  .editor-status b { color: var(--text-2); font-weight: 500; }
+  .editor-status .saved { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
+  .editor-status .saved i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 7px rgba(var(--accent-rgb),.6); }
+
+  .editor.is-fullscreen { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100vh; border: 0; border-radius: 0; display: flex; flex-direction: column; box-shadow: none; }
+  .editor.is-fullscreen .editor-body { flex: 1; min-height: 0; }
+  .editor.is-fullscreen .source { min-height: 0; height: 100%; padding: 22px 26px; font-size: 13.5px; }
+  .editor.is-fullscreen .preview { max-height: none; height: 100%; padding: 12px 30px 30px; }
+
+  .actions { display: flex; align-items: center; gap: 10px; margin-top: 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .18s var(--ease); }
+  .btn-primary { color: #04141a; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 72%, var(--accent-2))); border: 1px solid transparent; box-shadow: 0 6px 22px rgba(var(--accent-rgb),.22); }
+  .btn-secondary { color: var(--text-2); background: var(--surface); border: 1px solid var(--line); }
+  .btn-danger { color: #fff; background: linear-gradient(135deg, #e5484d, #c93b45); border: 1px solid transparent; }
+  .btn-ghost { color: var(--text-2); background: transparent; border: 1px solid transparent; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--line); background: var(--surface-2); }
+  .toast { display: none; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 12px; border: 1px solid rgba(var(--accent-rgb),.3); border-radius: var(--r-md); background: var(--accent-soft); font-size: 12px; color: var(--accent); }
+  .toast.show { display: flex; }
+  .toast a { margin-left: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+  .hint { margin-top: 22px; padding: 14px 16px; border: 1px dashed var(--line-2); border-radius: var(--r-md); font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .hint b { color: var(--text-2); font-weight: 540; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)"/></svg>
+      EdisonChai / 内容管理
+    </div>
+    <button class="theme-btn" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme==='dark'?'light':'dark'">切换明暗主题</button>
+  </div>
+
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>编辑文章</h1>
+        <div class="sub">为创作留出一个系统 · slug: creating-a-personal-system</div>
+      </div>
+      <span class="badge">已发布</span>
+    </div>
+
+    <div class="row">
+      <div class="field"><label>标题</label><input value="给创作留出一个系统" /></div>
+      <div class="field"><label>Slug</label><input value="creating-a-personal-system" /></div>
+    </div>
+    <div class="field"><label>摘要</label><textarea rows="2">一个稳定的系统，让创作不必每次从零开始。</textarea></div>
+
+    <div class="section-label">正文编辑器</div>
+
+    <div class="state-bar">
+      <span class="badge draft">草稿</span>
+      <span class="meta">正在编辑 · creating-a-personal-system</span>
+      <a class="link" href="#">查看线上文章 ↗</a>
+    </div>
+
+    <div class="editor">
+      <!-- 工具栏 -->
+      <div class="editor-toolbar">
+        <button class="tool" title="加粗"><svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6zM6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/></svg></button>
+        <button class="tool" title="斜体"><svg viewBox="0 0 24 24"><path d="M19 4h-9M14 20H5M15 4L9 20"/></svg></button>
+        <button class="tool" title="删除线"><svg viewBox="0 0 24 24"><path d="M5 12h14M8 8c1-2 3-3 5-3 2 0 4 1 5 3M8 16c1 2 3 3 5 3 2 0 4-1 5-3"/></svg></button>
+        <span class="tool-sep"></span>
+        <button class="tool" title="标题"><svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/></svg></button>
+        <button class="tool" title="引用"><svg viewBox="0 0 24 24"><path d="M7 7h4v6a3 3 0 01-3 3M15 7h4v6a3 3 0 01-3 3"/></svg></button>
+        <button class="tool" title="无序列表"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg></button>
+        <button class="tool" title="有序列表"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6h2v4M4 10h3M4 15h3l-3 3h3"/></svg></button>
+        <span class="tool-sep"></span>
+        <button class="tool" title="链接"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.5.5l2-2a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7.5-.5l-2 2a5 5 0 007 7l1-1"/></svg></button>
+        <button class="tool" title="图片"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6"/></svg></button>
+        <button class="tool" title="代码块"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></button>
+        <button class="tool" title="分割线"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+
+        <div class="toolbar-right">
+          <span class="tool-mode active">分屏</span>
+          <span class="tool-mode">编辑</span>
+          <span class="tool-mode">预览</span>
+          <button class="tool-fullscreen" id="fullscreenBtn" title="全屏编辑（Esc 退出）" onclick="toggleEditorFullscreen()">
+            <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+            <span>全屏</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 编辑 / 预览 -->
+      <div class="editor-body">
+        <div class="pane">
+          <div class="pane-head"><span class="dot"><i></i>MARKDOWN 源码</span><span>UTF-8</span></div>
+          <textarea class="source" spellcheck="false">## 为什么需要系统
+
+创作最难的从来不是「写」，而是「开始写」。一个稳定的系统，能把启动成本降到接近零。
+
+**核心思路**：把决策前置，把执行变成习惯。
+
+> 系统不是束缚，而是让自由可持续的骨架。
+
+### 三个要素
+
+- **收集** — 随手记录，不分类
+- **整理** — 定期回顾，建立连接
+- **输出** — 从笔记中生长出文章
+
+看一段代码：
+
+```js
+const idea = capture("一个念头");
+const post = refine(idea);
+publish(post);
+```
+
+更多用法见 [写作指南](https://example.com)。</textarea>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span class="dot preview"><i></i>实时预览</span><span>渲染视图</span></div>
+          <div class="preview">
+            <h2>为什么需要系统</h2>
+            <p>创作最难的从来不是「写」，而是「开始写」。一个稳定的系统，能把启动成本降到接近零。</p>
+            <p><strong>核心思路</strong>：把决策前置，把执行变成习惯。</p>
+            <blockquote>系统不是束缚，而是让自由可持续的骨架。</blockquote>
+            <h3>三个要素</h3>
+            <ul>
+              <li><strong>收集</strong> — 随手记录，不分类</li>
+              <li><strong>整理</strong> — 定期回顾，建立连接</li>
+              <li><strong>输出</strong> — 从笔记中生长出文章</li>
+            </ul>
+            <p>看一段代码：</p>
+            <div class="code-block">
+              <div class="head"><span class="dots"><i></i><i></i><i></i></span><span>js</span></div>
+              <pre><span class="tk-key">const</span> idea = <span class="tk-str">capture</span>(<span class="tk-str">"一个念头"</span>);
+<span class="tk-key">const</span> post = <span class="tk-str">refine</span>(idea);
+<span class="tk-str">publish</span>(post);</pre>
+            </div>
+            <p>更多用法见 <a href="#">写作指南</a>。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 状态栏 -->
+      <div class="editor-status">
+        <div class="stat-left">
+          <span><b>258</b> 字符</span>
+          <span><b>42</b> 词</span>
+          <span>约 <b>1</b> 分钟阅读</span>
+        </div>
+        <div class="stat-right">
+          <span class="saved"><i></i>已自动同步</span>
+          <span>Markdown · GFM</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="publishBtn">保存并发布</button>
+      <button class="btn btn-secondary" id="draftBtn">更新草稿</button>
+      <button class="btn btn-ghost">退出编辑</button>
+      <button class="btn btn-danger">删除文章</button>
+    </div>
+
+    <div class="toast" id="draftToast">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      <span>草稿已保存</span>
+      <a href="#">查看草稿箱 →</a>
+    </div>
+
+    <div class="hint">
+      <b>设计说明</b> · 顶部状态条区分「新建 / 草稿 / 已发布」与编辑状态；保存草稿后提示条直接给「查看草稿箱」入口，「退出编辑」一键返回列表。工具栏覆盖常用 Markdown 语法，三种视图（分屏 / 编辑 / 预览）一键切换；右上角「全屏」进入沉浸式编辑，Esc 退出。底部状态栏显示字数、阅读时长与保存状态。采用 Lumen 令牌，明暗主题自适应。
+    </div>
+  </div>
+
+  <script>
+    function toggleEditorFullscreen() {
+      const editor = document.querySelector(".editor");
+      const btn = document.getElementById("fullscreenBtn");
+      if (!editor || !btn) return;
+      const active = editor.classList.toggle("is-fullscreen");
+      btn.classList.toggle("active", active);
+      btn.querySelector("span").textContent = active ? "退出全屏" : "全屏";
+      btn.title = active ? "退出全屏（Esc）" : "全屏编辑（Esc 退出）";
+      document.body.style.overflow = active ? "hidden" : "";
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && document.querySelector(".editor.is-fullscreen")) {
+        toggleEditorFullscreen();
+      }
+    });
+    document.getElementById("draftBtn").addEventListener("click", () => {
+      document.getElementById("draftToast").classList.add("show");
+    });
+    document.getElementById("publishBtn").addEventListener("click", () => {
+      document.getElementById("draftToast").classList.remove("show");
+    });
+  </script>
+</body>
+</html>

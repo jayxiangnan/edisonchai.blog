@@ -8,9 +8,10 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate:content": "tsx scripts/validate-content.ts",
+    "validate:content": "NODE_OPTIONS='--conditions=react-server' tsx scripts/validate-content.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "validate": "npm run typecheck && npm run validate:content && npm run lint"
   },
   "dependencies": {
     "@next/mdx": "^16.3.5",
@@ -20,6 +21,10 @@
     "next-mdx-remote": "^6.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "react-markdown": "^10.1.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {

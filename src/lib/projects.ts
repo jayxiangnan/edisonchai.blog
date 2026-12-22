@@ -1,17 +1,21 @@
+import { z } from "zod";
+
+export const PROJECT_TYPES = ["产品", "开源", "实验", "写作"] as const;
+export const PROJECT_STATUSES = ["持续维护", "已完成", "实验中", "已归档"] as const;
+
 export type Project = {
   title: string;
   slug: string;
   summary: string;
-  /** Existing published description. Keep this when richer verified details are unavailable. */
   detail: string;
   details?: {
     background?: string;
     problem?: string;
     approach?: string;
     contribution?: string;
-    status?: "持续维护" | "已完成" | "实验中" | "已归档";
+    status?: (typeof PROJECT_STATUSES)[number];
   };
-  type: "产品" | "开源" | "实验" | "写作";
+  type: (typeof PROJECT_TYPES)[number];
   technologies: string[];
   repositoryUrl?: string;
   demoUrl?: string;
@@ -19,46 +23,79 @@ export type Project = {
   featured: boolean;
   order: number;
 };
-export const projects: Project[] = [
-  {
-    title: "微光清单",
-    slug: "glow-list",
-    summary: "一个让待办事项回到日常节奏里的轻量工具。",
-    detail: "从收集到完成，减少标签与提醒的噪音，只保留今天真正重要的事。",
-    type: "产品",
-    technologies: ["Next.js", "SQLite"],
-    featured: true,
-    order: 1,
-  },
-  {
-    title: "纸上花园",
-    slug: "paper-garden",
-    summary: "为长文与摘录建立的本地优先阅读笔记。",
-    detail: "探索文件系统、全文检索与私有知识库之间更松弛的关系。",
-    type: "开源",
-    technologies: ["Rust", "Tauri"],
-    featured: true,
-    order: 2,
-  },
-  {
-    title: "慢速网页",
-    slug: "slow-web",
-    summary: "关于网页加载、注意力与速度感的一次交互实验。",
-    detail: "用极少的界面元素，记录等待、阅读与停留如何影响线上体验。",
-    type: "实验",
-    technologies: ["TypeScript", "Web Audio"],
-    featured: true,
-    order: 3,
-  },
-  {
-    title: "给未来的开发者",
-    slug: "letters",
-    summary: "一组写给初入行业朋友的技术与成长通信。",
-    detail: "从具体的工作困惑出发，谈技术判断、协作和持续学习。",
-    type: "写作",
-    technologies: ["MDX"],
-    articleUrl: "/blog",
-    featured: true,
-    order: 4,
-  },
-];
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => value === "" || /^https?:\/\//.test(value), "需为 http(s) 链接")
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+export const projectInputSchema = z.object({
+  title: z.string().trim().min(1, "标题必填").max(80),
+  slug: z.string().trim().min(1, "slug 必填").max(120),
+  summary: z.string().trim().min(1, "简介必填").max(200),
+  detail: z.string().trim().min(1, "详细描述必填").max(4000),
+  type: z.enum(PROJECT_TYPES),
+  technologies: z.array(z.string().trim().min(1)).min(1, "至少填写一项技术"),
+  status: z.enum(PROJECT_STATUSES).default("持续维护"),
+  background: z.string().trim().max(4000).optional().default(""),
+  problem: z.string().trim().max(4000).optional().default(""),
+  approach: z.string().trim().max(4000).optional().default(""),
+  contribution: z.string().trim().max(4000).optional().default(""),
+  repositoryUrl: optionalUrl,
+  demoUrl: optionalUrl,
+  articleUrl: z.string().trim().max(200).optional().transform((value) => (value ? value : undefined)),
+  featured: z.boolean().default(false),
+  order: z.number().int().min(0).max(999).default(99),
+});
+
+export type ProjectInput = z.infer<typeof projectInputSchema>;
+
+/** 把表单输入转换为存储结构；空的可选文案不落盘。 */
+export function toProject(input: ProjectInput): Project {
+  const clean = (value?: string) => (value ? value : undefined);
+  return {
+    title: input.title,
+    slug: input.slug,
+    summary: input.summary,
+    detail: input.detail,
+    details: {
+      background: clean(input.background),
+      problem: clean(input.problem),
+      approach: clean(input.approach),
+      contribution: clean(input.contribution),
+      status: input.status,
+    },
+    type: input.type,
+    technologies: input.technologies,
+    repositoryUrl: input.repositoryUrl,
+    demoUrl: input.demoUrl,
+    articleUrl: input.articleUrl,
+    featured: input.featured,
+    order: input.order,
+  };
+}
+
+/** 把存储结构转换为表单初值。 */
+export function toProjectInput(project: Project): ProjectInput {
+  return {
+    title: project.title,
+    slug: project.slug,
+    summary: project.summary,
+    detail: project.detail,
+    type: project.type,
+    technologies: project.technologies,
+    status: project.details?.status ?? "持续维护",
+    background: project.details?.background ?? "",
+    problem: project.details?.problem ?? "",
+    approach: project.details?.approach ?? "",
+    contribution: project.details?.contribution ?? "",
+    repositoryUrl: project.repositoryUrl ?? "",
+    demoUrl: project.demoUrl ?? "",
+    articleUrl: project.articleUrl ?? "",
+    featured: project.featured,
+    order: project.order,
+  };
+}
