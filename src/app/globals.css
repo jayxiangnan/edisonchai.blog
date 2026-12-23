@@ -5,6 +5,37 @@
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
 /* Parallel news reading */
+/* Give detail pages a wider canvas while keeping prose measures independent. */
+.shell:has(.news-body, .article-layout, .reading-layout, .project-detail) {
+  max-width: 1440px;
+  padding-inline: clamp(20px, 4vw, 64px);
+}
+.shell:has(.news-body, .article-layout, .reading-layout, .project-detail) .article-head > p {
+  max-width: 68ch;
+}
+.news-section:has(.news-body) .news-body {
+  max-width: none;
+  width: 100%;
+}
+.news-reader:not(:has(.news-parallel)) > .prose {
+  max-width: 75ch;
+  margin-inline: auto;
+}
+.shell:has(.article-layout, .reading-layout, .project-detail) .prose {
+  max-width: 75ch;
+}
+.shell:has(.article-layout, .reading-layout) .article-layout,
+.shell:has(.article-layout, .reading-layout) .reading-layout {
+  max-width: none;
+}
+.shell:has(.article-layout) .article-layout {
+  grid-template-columns: minmax(0, 1fr) 220px;
+}
+@media (max-width: 900px) {
+  .shell:has(.article-layout) .article-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .news-reader {
   min-width: 0;
 }
@@ -35,6 +66,12 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--parallel-gap);
+}
+.news-parallel-row > div > .prose {
+  max-width: none;
+}
+.news-parallel-row {
+  align-items: start;
 }
 .news-parallel-head > div,
 .news-parallel-row > div {

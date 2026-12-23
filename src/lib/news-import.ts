@@ -114,7 +114,11 @@ export async function importNews() {
         const existing = getDocument<Article>("news", slug);
         const upgraded = existing && contentScope === "full" && existing.contentScope !== "full";
         const category = classifyNews(title, body, feed.category);
-        if (existing && !upgraded && (existing.translatedBody || !process.env.LIBRETRANSLATE_URL)) {
+        if (
+          existing &&
+          !upgraded &&
+          (existing.translationPairs?.length || !process.env.LIBRETRANSLATE_URL)
+        ) {
           if (existing.category !== category || !existing.contentScope)
             putDocument("news", slug, {
               ...existing,
@@ -135,6 +139,7 @@ export async function importNews() {
               readingTime: readingMinutes(body),
               originalTitle: existing.originalTitle ?? title,
               translatedBody: translated?.body,
+              translationPairs: translated?.pairs,
               title: translated?.title ?? title,
             });
             if (translated) translatedCount++;
@@ -161,6 +166,7 @@ export async function importNews() {
           originalLanguage: feed.language,
           originalTitle: title,
           translatedBody: translated?.body,
+          translationPairs: translated?.pairs,
         };
         putDocument("news", slug, item);
         added++;

@@ -43,6 +43,27 @@ export async function translateNews(title: string, body: string, source: Languag
 
 /** Translate bounded chunks to respect local model request limits. Preserve paragraph order. */
 export async function translateFullNews(title: string, body: string, source: Language) {
+  const paragraphs = body
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (!paragraphs.length) return undefined;
+  const pairs: { original: string; translated: string }[] = [];
+  let translatedTitle: string | undefined;
+  for (const paragraph of paragraphs) {
+    const result = await translateParagraph(title, paragraph, source);
+    if (!result) return undefined;
+    translatedTitle ??= result.title;
+    pairs.push({ original: paragraph, translated: result.body });
+  }
+  return {
+    title: translatedTitle!,
+    body: pairs.map((pair) => pair.translated).join("\n\n"),
+    pairs,
+  };
+}
+
+async function translateParagraph(title: string, body: string, source: Language) {
   const chunks: string[] = [];
   let remaining = body;
   while (remaining.length > 1200) {

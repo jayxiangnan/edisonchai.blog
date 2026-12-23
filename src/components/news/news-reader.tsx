@@ -9,6 +9,7 @@ type Props = {
   originalTitle?: string;
   translatedTitle?: string;
   originalLanguage?: "en" | "zh";
+  translationPairs?: { original: string; translated: string }[];
 };
 
 export function NewsReader({
@@ -17,6 +18,7 @@ export function NewsReader({
   originalTitle,
   translatedTitle,
   originalLanguage = "en",
+  translationPairs,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
@@ -74,6 +76,7 @@ export function NewsReader({
             originalLanguage={originalLanguage}
             originalTitle={originalTitle}
             translatedTitle={translatedTitle}
+            translationPairs={translationPairs}
           />
         </div>
       ) : (
@@ -89,19 +92,16 @@ function ParallelBody({
   originalLanguage,
   originalTitle,
   translatedTitle,
+  translationPairs,
 }: Props & { translated: string }) {
-  const split = (value: string) =>
-    value
-      .split(/\n\s*\n/)
-      .map((part) => part.trim())
-      .filter(Boolean);
-  const source = split(original);
-  const target = split(translated);
-  // A translation service may merge or split paragraphs. Keep each language intact
-  // when their paragraph boundaries cannot be paired reliably.
-  const paired = source.length === target.length;
-  const rows = paired
-    ? source.map((part, index) => [part, target[index]])
+  // Legacy translations have no reliable paragraph mapping. The importer
+  // refreshes them with explicit pairs when the feed is processed again.
+  const validPairs =
+    translationPairs?.length &&
+    translationPairs.map((pair) => pair.original).join("\n\n") === original.trim() &&
+    translationPairs.map((pair) => pair.translated).join("\n\n") === translated.trim();
+  const rows = validPairs
+    ? translationPairs!.map((pair) => [pair.original, pair.translated])
     : [[original, translated]];
   return rows.map(([sourceText, targetText], index) => (
     <div className="news-parallel-row" key={index}>

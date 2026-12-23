@@ -31,6 +31,7 @@ export const articleSchema = z.object({
   originalTitle: z.string().optional(),
   contentScope: z.enum(["full", "excerpt"]).optional(),
   translatedBody: z.string().optional(),
+  translationPairs: z.array(z.object({ original: z.string(), translated: z.string() })).optional(),
 });
 
 /** 日期必须是真实存在的 YYYY-MM-DD。 */
