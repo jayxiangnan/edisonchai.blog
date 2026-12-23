@@ -32,7 +32,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
   const first = chapters[0];
 
   return (
-    <>
+    <div className="reading-detail">
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-series-head">
         <Link href="/reading" className="reading-back">
@@ -87,18 +87,18 @@ export default async function ReadingSeriesPage({ params }: Props) {
               {chapter.summary && <small>{chapter.summary}</small>}
             </span>
             <span className="reading-chapter-time">
-              {chapter.readingTime} 分钟 <i aria-hidden="true">→</i>
+              {readingStats(chapter.body).minutes} 分钟 <i aria-hidden="true">→</i>
             </span>
           </Link>
         ))}
       </section>
 
       <div className="reading-directory-foot">
-        <Link href="/reading" className="btn btn-secondary btn-sm">
+        <Link href="/reading" className="reading-back">
           返回连载列表
         </Link>
         <span>按顺序阅读，体验更完整。</span>
       </div>
-    </>
+    </div>
   );
 }

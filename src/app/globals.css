@@ -4,6 +4,109 @@
 @import "../styles/base.css" layer(base);
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
+
+/* Keep the series directory, chapter navigation and comments on one canvas. */
+.shell:has(.reading-detail) {
+  width: 100%;
+  max-width: calc(1040px + 2 * clamp(20px, 4vw, 64px));
+  padding-inline: clamp(20px, 4vw, 64px);
+}
+.reading-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-top: clamp(24px, 4vw, 48px);
+}
+.reading-detail .reading-series-head,
+.reading-detail .reading-chapter-head {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 24px;
+}
+.reading-detail .reading-back {
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.reading-detail .reading-series-desc,
+.reading-detail .reading-chapter-head > p:not(.eyebrow) {
+  max-width: 72ch;
+}
+.reading-detail .reading-series-actions,
+.reading-detail .reading-series-stats {
+  flex-wrap: wrap;
+}
+.reading-detail .reading-series-actions {
+  margin-top: 20px;
+}
+.reading-detail .reading-directory-head,
+.reading-detail .reading-chapter-row {
+  padding-inline: 0;
+}
+.reading-detail .reading-chapter-copy strong {
+  font-size: 17px;
+}
+.reading-detail .reading-chapter-copy small,
+.reading-detail .reading-chapter-time,
+.reading-detail .reading-chapter-meta,
+.reading-detail .reading-breadcrumb {
+  font-size: 13px;
+}
+.reading-detail .reading-breadcrumb {
+  margin-bottom: 20px;
+}
+.reading-detail .reading-layout {
+  margin: 28px 0 0;
+  gap: clamp(24px, 4vw, 48px);
+}
+.reading-detail .reading-layout:not(:has(.reading-toc)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reading-detail .reading-prose {
+  max-width: 75ch;
+  overflow-wrap: anywhere;
+}
+.reading-detail .reading-main {
+  min-width: 0;
+}
+.reading-detail .reading-pager {
+  max-width: none;
+}
+.reading-detail > .comment-section {
+  width: 100%;
+  max-width: none;
+}
+.reading-detail a:focus-visible,
+.reading-detail button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .reading-detail .reading-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reading-detail .reading-toc {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .reading-detail .reading-chapter-time {
+    display: flex;
+  }
+  .reading-detail .reading-chapter-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .reading-detail .reading-chapter-time {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .reading-detail .reading-chapter-meta a {
+    margin-left: 0;
+  }
+  .reading-detail .reading-pager > span:empty {
+    display: none;
+  }
+}
 /* Parallel news reading */
 /* Give detail pages a wider canvas while keeping prose measures independent. */
 .shell:has(.article-layout, .reading-layout, .project-detail):not(:has(.news-body)) {

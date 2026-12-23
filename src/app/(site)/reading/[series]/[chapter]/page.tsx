@@ -39,14 +39,14 @@ export default async function ReadingChapterPage({ params }: Props) {
   const seriesHref = `/reading/${encodeURIComponent(series.slug)}`;
 
   return (
-    <>
+    <article className="reading-detail reading-detail-chapter">
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-chapter-head">
         <nav className="reading-breadcrumb" aria-label="面包屑">
           <Link href="/reading">连载</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link href={seriesHref}>{series.title}</Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <span>第 {index + 1} 章</span>
         </nav>
         <p className="eyebrow">
@@ -95,6 +95,6 @@ export default async function ReadingChapterPage({ params }: Props) {
       </nav>
 
       <CommentSection targetType="reading" targetSlug={`${series.slug}/${chapter.slug}`} />
-    </>
+    </article>
   );
 }
