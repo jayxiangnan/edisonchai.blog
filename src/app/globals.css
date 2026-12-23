@@ -712,3 +712,27 @@ button.post-card {
   text-align: left;
   cursor: pointer;
 }
+
+/* Remove native button chrome while allowing each list's own styles to apply. */
+:where(button.route-button) {
+  appearance: none;
+  background: transparent;
+  border: 0;
+}
+:where(button.route-button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button.route-button.reading-chapter-row {
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+button.route-button.reading-chapter-row:hover {
+  background: var(--surface);
+}
+button.route-button.reading-chapter-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+button.route-button.reading-chapter-row:target {
+  background: var(--accent-soft);
+}
