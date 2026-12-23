@@ -687,3 +687,28 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+.route-title-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.route-title-button:hover { color: var(--accent); }
+button.reading-chapter-row,
+button.reading-series-card {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.project-card,
+button.post-card {
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}

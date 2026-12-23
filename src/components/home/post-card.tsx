@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RouteButton } from "@/components/ui/route-button";
 import type { Article } from "@/lib/content/types";
 
 export function PostCard({ post }: { post: Article }) {
@@ -8,7 +8,7 @@ export function PostCard({ post }: { post: Article }) {
         <span className="cat">{post.category}</span>
         <span className="date">{post.date}</span>
       </div>
-      <h3><Link href={`/blog/${post.slug}`}>{post.title}</Link></h3>
+      <h3><RouteButton className="route-title-button" href={`/blog/${post.slug}`}>{post.title}</RouteButton></h3>
       <p>{post.description}</p>
       <div className="foot">
         <span>{post.readingTime} MIN READ</span>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RouteButton } from "@/components/ui/route-button";
 import { projectRepository } from "@/lib/project-repository";
 import { viewCounts } from "@/lib/page-views";
 import { ViewCount } from "@/components/ui/view-count";
@@ -9,7 +9,7 @@ export async function ProjectShowcase() {
   return (
     <div className="project-grid">
       {projects.map((project, i) => (
-        <Link
+        <RouteButton
           className="project-card"
           href={`/projects/${encodeURIComponent(project.slug)}`}
           key={project.slug}
@@ -31,7 +31,7 @@ export async function ProjectShowcase() {
             ))}
           </div>
           <span className="project-card-link">查看详情 →</span>
-        </Link>
+        </RouteButton>
       ))}
     </div>
   );

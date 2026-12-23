@@ -1,3 +1,4 @@
+import { RouteButton } from "@/components/ui/route-button";
 export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
@@ -144,14 +145,14 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
               </h2>
               <div className="post-grid">
                 {related.map((item) => (
-                  <Link className="post-card" href={`/blog/${item.slug}`} key={item.slug}>
+                  <RouteButton className="post-card" href={`/blog/${item.slug}`} key={item.slug}>
                     <div className="meta">
                       <span className="cat">{item.category}</span>
                       <span className="date">{item.date}</span>
                     </div>
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
-                  </Link>
+                  </RouteButton>
                 ))}
               </div>
             </section>

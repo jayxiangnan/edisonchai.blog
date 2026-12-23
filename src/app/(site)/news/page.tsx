@@ -1,3 +1,4 @@
+import { RouteButton } from "@/components/ui/route-button";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { newsItems, recentNews } from "@/lib/news";
@@ -57,7 +58,7 @@ export default async function NewsPage({
                   分钟 · <ViewCount count={views[item.slug]} />
                 </p>
                 <h2>
-                  <Link href={`/news/${encodeURIComponent(item.slug)}`}>{item.title}</Link>
+                  <RouteButton className="route-title-button" href={`/news/${encodeURIComponent(item.slug)}`}>{item.title}</RouteButton>
                 </h2>
                 <p>{item.description}</p>
               </li>

@@ -1,4 +1,5 @@
 "use client";
+import { RouteButton } from "@/components/ui/route-button";
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -93,7 +94,7 @@ export function BlogExplorer({
                 <span className="pdate">{post.date}</span>
                 <div className="pbody">
                   <h3>
-                    <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                    <RouteButton className="route-title-button" href={`/blog/${post.slug}`}>{post.title}</RouteButton>
                   </h3>
                   <p>{post.description}</p>
                 </div>

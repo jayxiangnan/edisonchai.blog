@@ -1,3 +1,4 @@
+import { RouteButton } from "@/components/ui/route-button";
 import { SeriesRail } from "@/components/reading/series-rail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -78,7 +79,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
           <span>阅读</span>
         </div>
         {chapters.map((chapter, index) => (
-          <Link
+          <RouteButton
             key={chapter.slug}
             id={`chapter-${chapter.slug}`}
             href={`/reading/${encodeURIComponent(series.slug)}/${encodeURIComponent(chapter.slug)}`}
@@ -92,7 +93,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
             <span className="reading-chapter-time">
               {readingStats(chapter.body).minutes} 分钟 <i aria-hidden="true">→</i>
             </span>
-          </Link>
+          </RouteButton>
         ))}
       </section>
 

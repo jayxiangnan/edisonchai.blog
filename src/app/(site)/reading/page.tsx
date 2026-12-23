@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RouteButton } from "@/components/ui/route-button";
 import type { Metadata } from "next";
 import { readingRepository } from "@/lib/reading/repository";
 import { seriesMinutes } from "@/lib/reading-time";
@@ -58,7 +59,7 @@ export default function ReadingIndex() {
           {series.map((item, index) => {
             const minutes = seriesMinutes(item.chapters);
             return (
-              <Link
+              <RouteButton
                 key={item.slug}
                 href={`/reading/${encodeURIComponent(item.slug)}`}
                 className={`reading-series-card${item.featured ? " is-featured" : ""}`}
@@ -75,7 +76,7 @@ export default function ReadingIndex() {
                   <span>约 {minutes} 分钟</span>
                   <span className="reading-series-enter">进入目录 →</span>
                 </div>
-              </Link>
+              </RouteButton>
             );
           })}
         </div>
