@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { TocItem } from "@/lib/toc";
+import { RailScroll } from "./rail-scroll";
 import { MarkdownContent } from "./markdown-content";
 import { ArticleSpeaker } from "@/components/article/article-speaker";
 import { ProgressIndicator } from "@/components/article/reading-progress";
@@ -153,9 +154,9 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
           }}>
           <button type="button" className="reading-rail-toggle" aria-expanded={railOpen}
             onClick={() => setRailOpen(!railOpen)}>目录</button>
-          <div className="reading-rail-links">
+          <RailScroll activeId={activeId}>
           {toc.map((item) => (
-            <a key={`${item.id}-rail`} href={`#${item.id}`} aria-label={item.text}
+            <a key={`${item.id}-rail`} data-rail-id={item.id} href={`#${item.id}`} aria-label={item.text}
               aria-current={activeId === item.id ? "location" : undefined}
               className={`${item.level === 3 ? "is-sub " : ""}${activeId === item.id ? "is-active" : ""}`}
               onClick={() => setRailOpen(false)}>
@@ -163,7 +164,7 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
               <span className="reading-rail-label">{item.text}</span>
             </a>
           ))}
-          </div>
+          </RailScroll>
         </nav>
       )}
       <div className="reading-session" ref={readerRef}>

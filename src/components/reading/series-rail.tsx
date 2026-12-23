@@ -1,5 +1,6 @@
 "use client";
 
+import { RailScroll } from "./rail-scroll";
 import { useState } from "react";
 
 export function SeriesRail({ chapters }: {
@@ -12,14 +13,14 @@ export function SeriesRail({ chapters }: {
       onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}>
       <button type="button" className="reading-rail-toggle" aria-expanded={open}
         onClick={() => setOpen(!open)}>目录</button>
-      <div className="reading-rail-links">
+      <RailScroll>
         {chapters.map((chapter) => (
-          <a key={chapter.slug} href={`#chapter-${chapter.slug}`} aria-label={chapter.title} onClick={() => setOpen(false)}>
+          <a key={chapter.slug} data-rail-id={chapter.slug} href={`#chapter-${chapter.slug}`} aria-label={chapter.title} onClick={() => setOpen(false)}>
             <span className="reading-rail-tick" aria-hidden="true" />
             <span className="reading-rail-label">{chapter.title}</span>
           </a>
         ))}
-      </div>
+      </RailScroll>
     </nav>
   );
 }

@@ -525,3 +525,143 @@
     scroll-behavior: smooth;
   }
 }
+
+/* Keep long navigation lists within the viewport and scroll independently. */
+.reading-rail-window {
+  position: relative;
+  min-height: 0;
+  max-width: 100%;
+}
+.reading-rail-links {
+  position: relative;
+  max-height: min(60vh, 640px);
+  max-height: min(60dvh, 640px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: contain;
+}
+.reading-rail a { flex-shrink: 0; }
+.reading-rail-window.has-overflow .reading-rail-links {
+  padding-block: 5px;
+}
+.reading-rail-window.has-overflow::before,
+.reading-rail-window.has-overflow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: var(--muted);
+  transition: opacity 150ms ease;
+}
+.reading-rail-window::before { top: 0; }
+.reading-rail-window::after { bottom: 0; }
+.reading-rail-window[data-before="true"]::before,
+.reading-rail-window[data-after="true"]::after { opacity: .35; }
+@media (min-width: 1120px) {
+  .reading-rail:not(.is-open) .reading-rail-window:not(.has-overflow) .reading-rail-links { overflow: visible; }
+  .reading-rail:not(.is-open) .has-overflow a .reading-rail-label {
+    position: static;
+    display: none;
+  }
+  .reading-rail:not(.is-open) .has-overflow a:hover .reading-rail-label,
+  .reading-rail:not(.is-open) .has-overflow a:focus-visible .reading-rail-label {
+    display: block;
+    position: fixed;
+    left: 58px;
+    top: auto;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    width: max-content;
+    max-width: 220px;
+    pointer-events: none;
+  }
+}
+@media (max-width: 1119px) {
+  .reading-rail:not(.is-open) .reading-rail-window { display: none; }
+}
+@media (min-width: 1120px) {
+  .reading-rail:not(.is-open) .reading-rail-window.has-overflow .reading-rail-links {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+.reading-rail-floating-tip { display: none; }
+@media (min-width: 1120px) {
+  .reading-rail:not(.is-open) .has-overflow a:hover .reading-rail-label,
+  .reading-rail:not(.is-open) .has-overflow a:focus-visible .reading-rail-label { display: none; }
+  .reading-rail-floating-tip {
+    z-index: 30;
+    display: block;
+    position: fixed;
+    left: 58px;
+    transform: translateY(-50%);
+    max-width: min(280px, 24vw);
+    padding: 7px 11px;
+    background: var(--surface);
+    color: var(--text-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 13px;
+    pointer-events: none;
+    animation: rail-tip-in 150ms ease-out;
+  }
+}
+@keyframes rail-tip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-rail-floating-tip { animation: none !important; }
+}
+
+/* A distance-weighted ruler, with an independent preview outside the scrollport. */
+.reading-rail-toggle { align-self: flex-start; }
+.reading-rail-links { gap: 0; }
+.reading-rail a { min-height: 20px; }
+.reading-rail-tick {
+  width: 42px;
+  height: 3px;
+  transform: scaleX(calc(.28 + .72 * var(--proximity, 0)));
+  opacity: calc(.42 + .5 * var(--proximity, 0));
+  background: var(--muted);
+  transition: transform 180ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, background-color 180ms ease;
+}
+.reading-rail a.is-active .reading-rail-tick,
+.reading-rail a:focus-visible .reading-rail-tick {
+  transform: scaleX(1);
+  background: var(--accent);
+  opacity: 1;
+}
+.reading-rail:not(.is-open) .reading-rail-label { display: none !important; }
+.reading-rail-preview { display: none; }
+@media (min-width: 1120px) {
+  .reading-rail:not(.is-open) .reading-rail-links { overflow-x: hidden; overflow-y: auto; }
+  .reading-rail-preview {
+    display: block;
+    position: fixed;
+    z-index: 40;
+    left: 78px;
+    transform: translateY(-50%);
+    max-width: min(320px, 26vw);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: none;
+    animation: rail-tip-in 150ms ease-out;
+  }
+}
+.reading-rail-window.has-overflow::before,
+.reading-rail-window.has-overflow::after { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .reading-rail-preview { animation: none; }
+}
