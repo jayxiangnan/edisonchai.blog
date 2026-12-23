@@ -5,6 +5,91 @@
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
 
+.reading-detail .reading-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.reading-detail .reading-prose {
+  max-width: none;
+  width: 100%;
+}
+.reading-inline-toc {
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  color: var(--text-2);
+}
+.reading-inline-toc summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 8px 0;
+}
+.reading-inline-toc nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px 20px;
+}
+.reading-inline-toc a {
+  padding: 6px 0;
+  font-size: 14px;
+}
+.reading-inline-toc a:hover,
+.reading-inline-toc a.is-active,
+.reading-language-toggle[aria-pressed="true"] {
+  color: var(--accent);
+}
+.reading-language-toggle {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.reading-parallel-labels,
+.reading-parallel-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.reading-parallel-labels {
+  color: var(--muted);
+  font-size: 14px;
+  padding-bottom: 12px;
+}
+.reading-parallel-row {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  align-items: start;
+}
+.reading-parallel-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.reading-parallel-row .prose {
+  max-width: none;
+  margin: 0;
+}
+.reading-parallel-mobile-label {
+  display: none;
+}
+@media (max-width: 700px) {
+  .reading-parallel-labels {
+    display: none;
+  }
+  .reading-parallel-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .reading-parallel-mobile-label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+}
+
 /* Keep the series directory, chapter navigation and comments on one canvas. */
 .shell:has(.reading-detail) {
   width: 100%;

@@ -10,14 +10,53 @@ type Props = {
   content: string;
   toc: TocItem[];
   title: string;
+  series: string;
+  chapter: string;
 };
 
-export function ReadingExperience({ content, toc, title }: Props) {
+export function ReadingExperience({ content, toc, title, series, chapter }: Props) {
   const articleRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"rendered" | "source">("rendered");
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState("");
   const [copied, setCopied] = useState(false);
+  const [bilingual, setBilingual] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [translation, setTranslation] = useState<{ original: string; translated: string }[]>();
+  const [sourceLanguage, setSourceLanguage] = useState<"zh" | "en">("zh");
+  const [translationError, setTranslationError] = useState("");
+
+  async function toggleBilingual() {
+    if (bilingual) {
+      setBilingual(false);
+      return;
+    }
+    if (translation) {
+      setBilingual(true);
+      return;
+    }
+    setLoading(true);
+    setTranslationError("");
+    try {
+      const response = await fetch("/api/reading/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ series, chapter }),
+      });
+      const result = await response.json();
+      if (!response.ok || !Array.isArray(result.pairs) || !result.pairs.length) {
+        setTranslationError(result.error || "翻译暂不可用");
+        return;
+      }
+      setTranslation(result.pairs);
+      setSourceLanguage(result.source === "en" ? "en" : "zh");
+      setBilingual(true);
+    } catch {
+      setTranslationError("翻译请求失败，请重试");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     let frame = 0;
@@ -82,6 +121,7 @@ export function ReadingExperience({ content, toc, title }: Props) {
               <button
                 type="button"
                 className={mode === "rendered" ? "active" : ""}
+                aria-pressed={mode === "rendered"}
                 onClick={() => setMode("rendered")}
               >
                 排版阅读
@@ -89,12 +129,19 @@ export function ReadingExperience({ content, toc, title }: Props) {
               <button
                 type="button"
                 className={mode === "source" ? "active" : ""}
+                aria-pressed={mode === "source"}
                 onClick={() => setMode("source")}
               >
                 Markdown 源码
               </button>
             </div>
             <div className="reading-mode-meta">
+              {mode === "rendered" && (
+                <button type="button" className="reading-language-toggle" onClick={toggleBilingual}
+                  disabled={loading} aria-pressed={bilingual}>
+                  {loading ? "正在翻译…" : bilingual ? "关闭双语" : "英汉双语"}
+                </button>
+              )}
               <ArticleSpeaker key={title} title={title} description="" body={content} />
               {mode === "source" && (
                 <button type="button" className="reading-copy" onClick={copySource}>
@@ -103,8 +150,31 @@ export function ReadingExperience({ content, toc, title }: Props) {
               )}
             </div>
           </div>
-
-          {mode === "rendered" ? (
+          {translationError && <p role="status">{translationError}</p>}
+          {toc.length > 0 && mode === "rendered" && (
+            <details className="reading-inline-toc">
+              <summary>本页目录</summary>
+              <nav aria-label="本页目录">
+                {toc.map((item) => (
+                  <a key={`${item.id}-${item.text}`} href={`#${item.id}`}
+                    className={activeId === item.id ? "is-active" : ""}>
+                    {item.text}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )}
+          {mode === "rendered" && bilingual && translation ? (
+            <div className="reading-parallel">
+              <div className="reading-parallel-labels" aria-hidden="true"><span>中文</span><span>English</span></div>
+              {translation.map((pair, index) => (
+                <div className="reading-parallel-row" key={index}>
+                  <div lang="zh-CN"><MarkdownContent content={sourceLanguage === "zh" ? pair.original : pair.translated} /></div>
+                  <div lang="en"><span className="reading-parallel-mobile-label">English</span><MarkdownContent content={sourceLanguage === "en" ? pair.original : pair.translated} /></div>
+                </div>
+              ))}
+            </div>
+          ) : mode === "rendered" ? (
             <MarkdownContent content={content} className="reading-prose" />
           ) : (
             <pre className="reading-source">
@@ -113,22 +183,6 @@ export function ReadingExperience({ content, toc, title }: Props) {
           )}
         </div>
 
-        {toc.length > 0 && mode === "rendered" && (
-          <aside className="reading-toc" aria-label="本页目录">
-            <p className="reading-toc-title">本页目录</p>
-            <nav>
-              {toc.map((item) => (
-                <a
-                  key={`${item.id}-${item.text}`}
-                  href={`#${item.id}`}
-                  className={`${item.level === 3 ? "is-sub" : ""}${activeId === item.id ? " is-active" : ""}`}
-                >
-                  {item.text}
-                </a>
-              ))}
-            </nav>
-          </aside>
-        )}
       </div>
     </>
   );

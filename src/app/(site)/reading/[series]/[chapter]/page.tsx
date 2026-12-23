@@ -64,7 +64,8 @@ export default async function ReadingChapterPage({ params }: Props) {
         </div>
       </header>
 
-      <ReadingExperience content={chapter.body} toc={toc} title={chapter.title} />
+      <ReadingExperience key={chapter.slug} content={chapter.body} toc={toc} title={chapter.title}
+        series={series.slug} chapter={chapter.slug} />
 
       <nav className="reading-pager" aria-label="章节翻页">
         {previous ? (
