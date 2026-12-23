@@ -57,3 +57,19 @@
     padding-top: 16px;
   }
 }
+.news-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 20px 0;
+}
+.news-filters a {
+  padding: 6px 0;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.news-filters a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}

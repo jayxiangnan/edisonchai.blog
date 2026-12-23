@@ -13,6 +13,7 @@ import { ViewRecorder } from "@/components/ui/view-recorder";
 import { ViewCount } from "@/components/ui/view-count";
 import { viewCounts } from "@/lib/page-views";
 import { NewsReader } from "@/components/news/news-reader";
+import { readingStats } from "@/lib/reading-time";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewsDetail({ params }: Props) {
   const item = newsItem((await params).slug);
   if (!item) notFound();
+  const stats = readingStats(item.translatedBody || item.body);
   return (
     <article className="news-section">
       <ViewRecorder kind="news" id={item.slug} />
@@ -31,7 +33,8 @@ export default async function NewsDetail({ params }: Props) {
       <Link href="/news">← 返回资讯</Link>
       <header className="article-head">
         <p className="news-meta">
-          {item.category} · {item.date}
+          {item.category} · {item.date} · 约 {stats.characters.toLocaleString("zh-CN")} 字 ·{" "}
+          {item.contentScope === "full" || !item.sourceUrl ? "正文" : "摘要"}约 {stats.minutes} 分钟
         </p>
         <h1>{item.title}</h1>
         <p>{item.description}</p>
@@ -48,6 +51,7 @@ export default async function NewsDetail({ params }: Props) {
               originalTitle={item.originalTitle}
               originalLanguage={item.originalLanguage}
             />
+            {item.contentScope !== "full" && <p>本站展示来源提供的摘要，完整内容请访问来源。</p>}
             <p>
               <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
                 阅读来源原文 · {item.sourceName || "来源"} ↗

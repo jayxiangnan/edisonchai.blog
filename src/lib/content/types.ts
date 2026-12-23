@@ -29,6 +29,7 @@ export const articleSchema = z.object({
   sourceName: z.string().optional(),
   originalLanguage: z.enum(["en", "zh"]).optional(),
   originalTitle: z.string().optional(),
+  contentScope: z.enum(["full", "excerpt"]).optional(),
   translatedBody: z.string().optional(),
 });
 

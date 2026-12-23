@@ -4,8 +4,8 @@ import { XMLParser } from "fast-xml-parser";
 import { getDocument, putDocument } from "@/lib/database/store";
 import type { Article } from "@/lib/content/types";
 import { readingMinutes } from "@/lib/reading-time";
-import { newsFeeds } from "@/lib/news-feeds";
-import { translateNews } from "@/lib/libretranslate";
+import { classifyNews, newsFeeds } from "@/lib/news-feeds";
+import { translateFullNews } from "@/lib/libretranslate";
 
 type FeedEntry = Record<string, unknown>;
 const parser = new XMLParser({ ignoreAttributes: false, processEntities: false });
@@ -32,6 +32,16 @@ export function plainFeedText(value: unknown): string {
     })
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function feedBody(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .split(/<\/(?:p|div|h[1-6]|li|blockquote)>|<br\s*\/?>/i)
+    .map(plainFeedText)
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 function entryLink(entry: FeedEntry): string {
@@ -86,7 +96,11 @@ export async function importNews() {
       const entries = (Array.isArray(raw) ? raw : raw ? [raw] : []).slice(0, 12) as FeedEntry[];
       for (const entry of entries) {
         const title = plainFeedText(entry.title).slice(0, 500);
-        const body = plainFeedText(entry.description ?? entry.summary).slice(0, 1200);
+        const full = feed.fullText ? feedBody(entry["content:encoded"] ?? entry.content) : "";
+        // Only publish full-text feeds; summaries can be linked by editors separately.
+        if (!full) continue;
+        const body = full;
+        const contentScope = "full" as const;
         let url: URL;
         try {
           url = new URL(entryLink(entry));
@@ -98,17 +112,32 @@ export async function importNews() {
         const sourceUrl = url.toString();
         const slug = `feed-${createHash("sha256").update(sourceUrl).digest("hex").slice(0, 24)}`;
         const existing = getDocument<Article>("news", slug);
-        if (existing && (existing.translatedBody || !process.env.LIBRETRANSLATE_URL)) continue;
-        const translated = await translateNews(title, body, feed.language);
-        if (existing) {
-          if (translated) {
+        const upgraded = existing && contentScope === "full" && existing.contentScope !== "full";
+        const category = classifyNews(title, body, feed.category);
+        if (existing && !upgraded && (existing.translatedBody || !process.env.LIBRETRANSLATE_URL)) {
+          if (existing.category !== category || !existing.contentScope)
             putDocument("news", slug, {
               ...existing,
-              originalTitle: existing.originalTitle ?? title,
-              translatedBody: translated.body,
-              title: translated.title,
+              category,
+              contentScope: existing.contentScope ?? "excerpt",
             });
-            translatedCount++;
+          continue;
+        }
+        const translated = await translateFullNews(title, body, feed.language);
+        if (existing) {
+          if (translated || upgraded) {
+            putDocument("news", slug, {
+              ...existing,
+              body,
+              contentScope,
+              category,
+              description: (translated?.body ?? body).slice(0, 220),
+              readingTime: readingMinutes(body),
+              originalTitle: existing.originalTitle ?? title,
+              translatedBody: translated?.body,
+              title: translated?.title ?? title,
+            });
+            if (translated) translatedCount++;
           }
           continue;
         }
@@ -119,7 +148,8 @@ export async function importNews() {
           title: translated?.title ?? title,
           description: (translated?.body ?? body).slice(0, 220),
           date: dateValue.toISOString().slice(0, 10),
-          category: "科技资讯",
+          category,
+          contentScope,
           tags: [],
           featured: false,
           draft: false,

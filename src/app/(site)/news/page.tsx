@@ -1,15 +1,24 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { newsItems } from "@/lib/news";
+import { newsItems, recentNews } from "@/lib/news";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ViewCount } from "@/components/ui/view-count";
 import { viewCounts } from "@/lib/page-views";
+import { newsCategories } from "@/lib/news-feeds";
+import { readingStats } from "@/lib/reading-time";
 
 export const metadata: Metadata = { title: "资讯" };
 export const dynamic = "force-dynamic";
 
-export default function NewsPage() {
-  const items = newsItems();
+export default async function NewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const requested = (await searchParams).category;
+  const category = newsCategories.find((value) => value === requested);
+  const all = newsItems();
+  const items = category ? all.filter((item) => item.category === category) : recentNews();
   const views = viewCounts("news");
   return (
     <section className="news-section">
@@ -21,23 +30,39 @@ export default function NewsPage() {
         <h1>动态与资讯</h1>
         <p>
           {items.length
-            ? `共 ${items.length} 条资讯，按发布时间排列。`
+            ? `共 ${items.length} 条资讯，按分类轮换展示近期内容。`
             : "资讯内容正在整理中，之后会在这里持续更新。"}
         </p>
       </header>
+      <nav className="news-filters" aria-label="资讯分类">
+        {["全部", ...newsCategories].map((value) => (
+          <Link
+            key={value}
+            href={value === "全部" ? "/news" : `/news?category=${encodeURIComponent(value)}`}
+            aria-current={(category ?? "全部") === value ? "page" : undefined}
+          >
+            {value}
+          </Link>
+        ))}
+      </nav>
       {items.length ? (
         <ul className="news-list">
-          {items.map((item) => (
-            <li key={item.slug}>
-              <p className="news-meta">
-                {item.category} · {item.date} · <ViewCount count={views[item.slug]} />
-              </p>
-              <h2>
-                <Link href={`/news/${encodeURIComponent(item.slug)}`}>{item.title}</Link>
-              </h2>
-              <p>{item.description}</p>
-            </li>
-          ))}
+          {items.map((item) => {
+            const stats = readingStats(item.translatedBody || item.body);
+            return (
+              <li key={item.slug}>
+                <p className="news-meta">
+                  {item.category} · {item.date} · 约 {stats.characters.toLocaleString("zh-CN")} 字 ·{" "}
+                  {item.sourceUrl && item.contentScope !== "full" ? "摘要 " : ""}约 {stats.minutes}{" "}
+                  分钟 · <ViewCount count={views[item.slug]} />
+                </p>
+                <h2>
+                  <Link href={`/news/${encodeURIComponent(item.slug)}`}>{item.title}</Link>
+                </h2>
+                <p>{item.description}</p>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <div className="empty-inline">

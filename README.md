@@ -29,7 +29,7 @@ SQLite WAL 适合单机磁盘，不适合跨主机共享文件或无持久磁盘
 
 ## 自动资讯与双语阅读
 
-来源白名单位于 `src/lib/news-feeds.ts`。定时任务从 RSS/Atom 获取标题和最多 1,200 字符的来源摘要，按原文链接去重，写入现有 SQLite 资讯表。完整内容通过来源链接访问。使用 LibreTranslate 翻译摘要及标题。未配置或翻译失败时仍显示原文，下次采集会重试尚未翻译的记录。已有译文在桌面端左中文右英文，小屏纵向排列，可进入全屏。
+来源白名单位于 `src/lib/news-feeds.ts`。定时任务仅发布明确配置可转载全文且提供 `content:encoded` 的来源；其他来源暂不发布，避免产生残缺资讯。新增全文来源前须核对授权与第三方内容。按链接去重分类，LibreTranslate 分段翻译正文及标题。失败时保留原文，下次采集重试。桌面端左中文右英文，小屏纵向排列，可进入全屏。列表按分类轮换近期内容，展示字数和预计阅读时间。
 
 自托管实例可在安装 Docker Compose 的服务器上运行 `docker compose -f deploy/libretranslate/compose.yaml up -d`。首次启动下载模型，需检查容器日志和内存使用。站点服务环境配置 `LIBRETRANSLATE_URL=http://127.0.0.1:5000`，可选配置 `LIBRETRANSLATE_API_KEY`。端口仅绑定本机。生产部署建议固定已验证的镜像版本或 digest，并检查 AGPL 许可义务。翻译质量和资源占用需用实际资讯验证。
 

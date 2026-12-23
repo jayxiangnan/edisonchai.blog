@@ -40,3 +40,26 @@ export async function translateNews(title: string, body: string, source: Languag
     return undefined;
   }
 }
+
+/** Translate bounded chunks to respect local model request limits. Preserve paragraph order. */
+export async function translateFullNews(title: string, body: string, source: Language) {
+  const chunks: string[] = [];
+  let remaining = body;
+  while (remaining.length > 1200) {
+    const boundary = Math.max(remaining.lastIndexOf("\n", 1200), remaining.lastIndexOf(". ", 1200));
+    const end = boundary > 600 ? boundary + 1 : 1200;
+    chunks.push(remaining.slice(0, end).trim());
+    remaining = remaining.slice(end).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  if (!chunks.length) return undefined;
+  const first = await translateNews(title, chunks[0], source);
+  if (!first) return undefined;
+  const parts = [first.body];
+  for (const chunk of chunks.slice(1)) {
+    const part = await translateNews(title, chunk, source);
+    if (!part) return undefined;
+    parts.push(part.body);
+  }
+  return { title: first.title, body: parts.join("\n\n") };
+}
