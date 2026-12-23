@@ -7,6 +7,11 @@ type Particle = {
   y: number;
   vx: number;
   vy: number;
+  offsetX: number;
+  offsetY: number;
+  springX: number;
+  springY: number;
+  affinity: number;
   radius: number;
   depth: number;
   color: 0 | 1;
@@ -74,16 +79,12 @@ export function ParticleBackground() {
     const pointer = { x: 0, y: 0, tx: 0, ty: 0, clientX: 0, clientY: 0, active: false };
     let pulse: { x: number; y: number; time: number } | null = null;
 
-    // Keep the simulation coordinates independent of the pointer displacement.
+    // Offsets have their own velocity so attraction and release stay continuous.
     function position(p: Particle) {
-      const x = p.x + pointer.x * 16 * p.depth;
-      const y = p.y + pointer.y * 16 * p.depth;
-      if (!pointer.active || reduced) return { x, y };
-      const dx = pointer.clientX - x;
-      const dy = pointer.clientY - y;
-      const distance = Math.hypot(dx, dy);
-      const force = Math.max(0, 1 - distance / 150) * 0.16;
-      return { x: x + dx * force, y: y + dy * force };
+      return {
+        x: p.x + pointer.x * 16 * p.depth + p.offsetX,
+        y: p.y + pointer.y * 16 * p.depth + p.offsetY,
+      };
     }
 
     function seed() {
@@ -97,6 +98,11 @@ export function ParticleBackground() {
           y: Math.random() * height,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
+          offsetX: 0,
+          offsetY: 0,
+          springX: 0,
+          springY: 0,
+          affinity: 0,
           radius: diamond ? 3 + Math.random() * 1.6 : 0.7 + Math.random() * 1.5,
           depth: 0.35 + Math.random() * 0.65,
           color: Math.random() < 0.24 ? 1 : 0,
@@ -116,6 +122,27 @@ export function ParticleBackground() {
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
+        if (!reduced && dt > 0) {
+          const baseX = p.x + pointer.x * 16 * p.depth;
+          const baseY = p.y + pointer.y * 16 * p.depth;
+          // Measure from the free position to avoid permanently trapping distant particles.
+          const distance = Math.hypot(pointer.clientX - baseX, pointer.clientY - baseY);
+          const influence = pointer.active ? Math.max(0, 1 - distance / 210) : 0;
+          const target = Math.min(1, influence / 0.78);
+          const easedTarget = target * target * (3 - 2 * target);
+          p.affinity += (easedTarget - p.affinity) * (1 - Math.exp(-dt * 9));
+          const targetX = (pointer.clientX - baseX) * p.affinity;
+          const targetY = (pointer.clientY - baseY) * p.affinity;
+          const steps = Math.max(1, Math.ceil(dt / 0.008));
+          const step = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            const damping = Math.exp(-19 * step);
+            p.springX = (p.springX + (targetX - p.offsetX) * 110 * step) * damping;
+            p.springY = (p.springY + (targetY - p.offsetY) * 110 * step) * damping;
+            p.offsetX += p.springX * step;
+            p.offsetY += p.springY * step;
+          }
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         const pad = 24;
@@ -132,8 +159,9 @@ export function ParticleBackground() {
         const { x: ax, y: ay } = position(a);
         for (let j = i + 1; j < particles.length; j++) {
           const b = particles[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
+          const end = position(b);
+          const dx = ax - end.x;
+          const dy = ay - end.y;
           const dist2 = dx * dx + dy * dy;
           if (dist2 > maxDist * maxDist) continue;
           const dist = Math.sqrt(dist2);
@@ -142,7 +170,6 @@ export function ParticleBackground() {
           ctx.strokeStyle = `rgba(${accent}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
-          const end = position(b);
           ctx.lineTo(end.x, end.y);
           ctx.stroke();
         }
@@ -198,11 +225,12 @@ export function ParticleBackground() {
 
     function frame(now: number) {
       raf = requestAnimationFrame(frame);
-      if (now - last < 33) return; // ~30fps，降低后台开销
+      if (now - last < 15) return; // Cap at roughly 60 fps.
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
       last = now;
-      pointer.x += (pointer.tx - pointer.x) * 0.05;
-      pointer.y += (pointer.ty - pointer.y) * 0.05;
+      const easing = 1 - Math.exp(-dt * 5);
+      pointer.x += (pointer.tx - pointer.x) * easing;
+      pointer.y += (pointer.ty - pointer.y) * easing;
       draw(now / 1000, dt);
     }
 
