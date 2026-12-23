@@ -7,6 +7,7 @@ type Props = {
   original: string;
   translated?: string;
   originalTitle?: string;
+  translatedTitle?: string;
   originalLanguage?: "en" | "zh";
 };
 
@@ -14,6 +15,7 @@ export function NewsReader({
   original,
   translated,
   originalTitle,
+  translatedTitle,
   originalLanguage = "en",
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -47,22 +49,78 @@ export function NewsReader({
       </div>
       {translated ? (
         <div className="news-parallel">
-          {(["zh", "en"] as const).map((language) => {
-            const isOriginal = language === originalLanguage;
-            return (
-              <section key={language} lang={language === "zh" ? "zh-CN" : "en"}>
+          <div className="news-parallel-head">
+            {(["zh", "en"] as const).map((language) => (
+              <div key={language} lang={language === "zh" ? "zh-CN" : "en"}>
                 <h2>
-                  {language === "zh" ? "中文" : "English"} · {isOriginal ? "原文" : "译文"}
+                  {language === "zh" ? "中文" : "English"} ·{" "}
+                  {language === originalLanguage ? "原文" : "译文"}
                 </h2>
-                {isOriginal && originalTitle && <h3>{originalTitle}</h3>}
-                <MarkdownContent content={isOriginal ? original : translated} />
-              </section>
-            );
-          })}
+              </div>
+            ))}
+          </div>
+          <div className="news-parallel-head news-parallel-titles">
+            {(["zh", "en"] as const).map((language) => (
+              <div key={language} lang={language === "zh" ? "zh-CN" : "en"}>
+                {(language === originalLanguage ? originalTitle : translatedTitle) && (
+                  <h3>{language === originalLanguage ? originalTitle : translatedTitle}</h3>
+                )}
+              </div>
+            ))}
+          </div>
+          <ParallelBody
+            original={original}
+            translated={translated}
+            originalLanguage={originalLanguage}
+            originalTitle={originalTitle}
+            translatedTitle={translatedTitle}
+          />
         </div>
       ) : (
         <MarkdownContent content={original} />
       )}
     </div>
   );
+}
+
+function ParallelBody({
+  original,
+  translated,
+  originalLanguage,
+  originalTitle,
+  translatedTitle,
+}: Props & { translated: string }) {
+  const split = (value: string) =>
+    value
+      .split(/\n\s*\n/)
+      .map((part) => part.trim())
+      .filter(Boolean);
+  const source = split(original);
+  const target = split(translated);
+  // A translation service may merge or split paragraphs. Keep each language intact
+  // when their paragraph boundaries cannot be paired reliably.
+  const paired = source.length === target.length;
+  const rows = paired
+    ? source.map((part, index) => [part, target[index]])
+    : [[original, translated]];
+  return rows.map(([sourceText, targetText], index) => (
+    <div className="news-parallel-row" key={index}>
+      {(["zh", "en"] as const).map((language) => (
+        <div key={language} lang={language === "zh" ? "zh-CN" : "en"}>
+          {index === 0 && (
+            <h2 className="news-parallel-mobile-label">
+              {language === "zh" ? "中文" : "English"} ·{" "}
+              {language === originalLanguage ? "原文" : "译文"}
+            </h2>
+          )}
+          {index === 0 && (language === originalLanguage ? originalTitle : translatedTitle) && (
+            <h3 className="news-parallel-mobile-title">
+              {language === originalLanguage ? originalTitle : translatedTitle}
+            </h3>
+          )}
+          <MarkdownContent content={language === originalLanguage ? sourceText : targetText} />
+        </div>
+      ))}
+    </div>
+  ));
 }

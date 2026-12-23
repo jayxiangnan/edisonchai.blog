@@ -49,6 +49,7 @@ export default async function NewsDetail({ params }: Props) {
               original={item.body}
               translated={item.translatedBody}
               originalTitle={item.originalTitle}
+              translatedTitle={item.title !== item.originalTitle ? item.title : undefined}
               originalLanguage={item.originalLanguage}
             />
             {item.contentScope !== "full" && <p>本站展示来源提供的摘要，完整内容请访问来源。</p>}
