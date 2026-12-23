@@ -351,15 +351,21 @@ html[data-theme="light"] .btn-primary {
 }
 .hero-stats {
   display: flex;
-  gap: 26px;
+  flex-wrap: wrap;
+  gap: 18px 26px;
   margin-top: 34px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+.hero-stats a,
 .hero-stats div {
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+.hero-stats a:hover b,
+.hero-stats a:focus-visible b {
+  color: var(--accent);
 }
 .hero-stats b {
   font-size: 19px;
