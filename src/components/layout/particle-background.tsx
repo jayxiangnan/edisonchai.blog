@@ -71,7 +71,20 @@ export function ParticleBackground() {
     let raf = 0;
     let last = 0;
 
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, clientX: 0, clientY: 0, active: false };
+    let pulse: { x: number; y: number; time: number } | null = null;
+
+    // Keep the simulation coordinates independent of the pointer displacement.
+    function position(p: Particle) {
+      const x = p.x + pointer.x * 16 * p.depth;
+      const y = p.y + pointer.y * 16 * p.depth;
+      if (!pointer.active || reduced) return { x, y };
+      const dx = pointer.clientX - x;
+      const dy = pointer.clientY - y;
+      const distance = Math.hypot(dx, dy);
+      const force = Math.max(0, 1 - distance / 150) * 0.16;
+      return { x: x + dx * force, y: y + dy * force };
+    }
 
     function seed() {
       const count = Math.max(26, Math.min(84, Math.round((width * height) / 24000)));
@@ -96,8 +109,6 @@ export function ParticleBackground() {
 
     function draw(time: number, dt: number) {
       const { accent, accent2, light } = palette;
-      const px = pointer.x * 16;
-      const py = pointer.y * 16;
       const maxDist = width < 640 ? 96 : 136;
       const lineBase = light ? 0.12 : 0.16;
       const pointBase = light ? 0.85 : 1;
@@ -118,8 +129,7 @@ export function ParticleBackground() {
       ctx.lineWidth = 0.75;
       for (let i = 0; i < particles.length; i++) {
         const a = particles[i];
-        const ax = a.x + px * a.depth;
-        const ay = a.y + py * a.depth;
+        const { x: ax, y: ay } = position(a);
         for (let j = i + 1; j < particles.length; j++) {
           const b = particles[j];
           const dx = a.x - b.x;
@@ -132,20 +142,24 @@ export function ParticleBackground() {
           ctx.strokeStyle = `rgba(${accent}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
-          ctx.lineTo(b.x + px * b.depth, b.y + py * b.depth);
+          const end = position(b);
+          ctx.lineTo(end.x, end.y);
           ctx.stroke();
         }
       }
 
       // 光点与菱形节点
       for (const p of particles) {
-        const x = p.x + px * p.depth;
-        const y = p.y + py * p.depth;
+        const { x, y } = position(p);
         const twinkle = 0.72 + 0.28 * Math.sin(time * p.speed + p.phase);
         const rgb = p.color ? accent2 : accent;
         const glow = p.color ? glowB : glowA;
 
-        const glowSize = p.radius * (p.diamond ? 7 : 11);
+        const proximity =
+          pointer.active && !reduced
+            ? Math.max(0, 1 - Math.hypot(pointer.clientX - x, pointer.clientY - y) / 120)
+            : 0;
+        const glowSize = p.radius * (p.diamond ? 7 : 11) * (1 + proximity * 0.8);
         ctx.globalAlpha = (p.diamond ? 0.55 : 0.7) * twinkle * pointBase;
         ctx.drawImage(glow, x - glowSize / 2, y - glowSize / 2, glowSize, glowSize);
 
@@ -170,6 +184,16 @@ export function ParticleBackground() {
         }
       }
       ctx.globalAlpha = 1;
+      if (pulse && !reduced) {
+        const progress = (time - pulse.time) / 0.7;
+        if (progress >= 0 && progress < 1) {
+          ctx.strokeStyle = `rgba(${accent}, ${0.35 * (1 - progress)})`;
+          ctx.lineWidth = 1.5 * (1 - progress);
+          ctx.beginPath();
+          ctx.arc(pulse.x, pulse.y, 4 + progress * 70, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (progress >= 1) pulse = null;
+      }
     }
 
     function frame(now: number) {
@@ -219,8 +243,22 @@ export function ParticleBackground() {
 
     function onPointerMove(event: PointerEvent) {
       if (event.pointerType === "touch") return;
+      pointer.active = true;
+      pointer.clientX = event.clientX;
+      pointer.clientY = event.clientY;
       pointer.tx = (event.clientX / width - 0.5) * 2;
       pointer.ty = (event.clientY / height - 0.5) * 2;
+    }
+
+    function onPointerLeave() {
+      pointer.active = false;
+      pointer.tx = 0;
+      pointer.ty = 0;
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.pointerType === "touch" || reduced) return;
+      pulse = { x: event.clientX, y: event.clientY, time: performance.now() / 1000 };
     }
 
     function onMotionChange() {
@@ -241,14 +279,23 @@ export function ParticleBackground() {
     start();
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibility);
     motionQuery.addEventListener("change", onMotionChange);
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     return () => {
       stop();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       motionQuery.removeEventListener("change", onMotionChange);
       themeObserver.disconnect();
