@@ -109,7 +109,7 @@
 }
 /* Parallel news reading */
 /* Give detail pages a wider canvas while keeping prose measures independent. */
-.shell:has(.article-layout, .reading-layout, .project-detail):not(:has(.news-body)) {
+.shell:has(.article-layout, .reading-layout, .project-detail):not(:has(.news-body, .reading-detail)) {
   max-width: 1440px;
   padding-inline: clamp(20px, 4vw, 64px);
 }
