@@ -439,7 +439,7 @@ html[data-theme="light"] .btn-primary { color: #fff; }
 .article-meta .who span { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
 .article-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
 .article-layout { display: grid; grid-template-columns: minmax(0, 680px) 200px; justify-content: space-between; gap: 40px; padding: 40px 0 20px; }
-.prose { font-size: 16px; line-height: 1.88; color: var(--text-2); }
+.prose { font-size: 16px; line-height: 1.88; color: var(--prose-text); }
 .prose > * + * { margin-top: 24px; }
 .prose > :first-child { margin-top: 0; }
 .prose > p:first-child { font-size: 18px; line-height: 1.8; color: var(--text); }

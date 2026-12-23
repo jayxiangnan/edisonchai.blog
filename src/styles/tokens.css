@@ -11,7 +11,8 @@
   --surface-3: #293847;
   --line: rgba(193, 209, 228, 0.13);
   --line-2: rgba(193, 209, 228, 0.23);
-  --text: #edf3f7;
+  --text: #ffffff;
+  --prose-text: #ffffff;
   --text-2: #b2bfcd;
   --muted: #8e9dae;
 
@@ -46,6 +47,7 @@ html[data-theme="light"] {
   --line: rgba(13, 20, 32, 0.09);
   --line-2: rgba(13, 20, 32, 0.16);
   --text: #0d1420;
+  --prose-text: #0d1420;
   --text-2: #4a5568;
   --muted: #7b869a;
 
