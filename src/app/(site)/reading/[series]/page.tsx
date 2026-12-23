@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { readingRepository } from "@/lib/reading/repository";
+import { readingStats, seriesMinutes } from "@/lib/reading-time";
 import { ViewRecorder } from "@/components/ui/view-recorder";
 import { ViewCount } from "@/components/ui/view-count";
 import { viewCounts } from "@/lib/page-views";
@@ -23,7 +24,11 @@ export default async function ReadingSeriesPage({ params }: Props) {
   const chapters = series?.chapters.filter((chapter) => !chapter.draft) ?? [];
   if (!series || chapters.length === 0) notFound();
 
-  const minutes = chapters.reduce((sum, chapter) => sum + chapter.readingTime, 0);
+  const minutes = seriesMinutes(chapters);
+  const characters = chapters.reduce(
+    (sum, chapter) => sum + readingStats(chapter.body).characters,
+    0,
+  );
   const first = chapters[0];
 
   return (
@@ -44,6 +49,9 @@ export default async function ReadingSeriesPage({ params }: Props) {
           <div className="reading-series-stats">
             <span>
               <b>{chapters.length}</b> 个章节
+            </span>
+            <span>
+              <b>{characters.toLocaleString("zh-CN")}</b> 字
             </span>
             <span>
               <b>{minutes}</b> 分钟阅读

@@ -8,11 +8,15 @@ import {
   transaction,
 } from "@/lib/database/store";
 import type { ReadingChapter, ReadingSeries, ReadingSeriesDetail } from "./types";
+import { readingMinutes } from "@/lib/reading-time";
 
 function chapters(slug: string) {
-  return listDocuments<ReadingChapter>("chapter", slug).sort(
-    (a, b) => a.order - b.order || a.title.localeCompare(b.title, "zh-CN"),
-  );
+  return listDocuments<ReadingChapter>("chapter", slug)
+    .map((chapter) => ({
+      ...chapter,
+      readingTime: readingMinutes(chapter.body),
+    }))
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, "zh-CN"));
 }
 
 export const readingRepository = {

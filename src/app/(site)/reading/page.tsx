@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { readingRepository } from "@/lib/reading/repository";
+import { seriesMinutes } from "@/lib/reading-time";
 import { viewCounts } from "@/lib/page-views";
 import { ViewCount } from "@/components/ui/view-count";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -55,7 +56,7 @@ export default function ReadingIndex() {
       ) : (
         <div className="reading-series-grid">
           {series.map((item, index) => {
-            const minutes = item.chapters.reduce((sum, chapter) => sum + chapter.readingTime, 0);
+            const minutes = seriesMinutes(item.chapters);
             return (
               <Link
                 key={item.slug}

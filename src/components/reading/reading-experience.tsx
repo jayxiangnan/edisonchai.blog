@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TocItem } from "@/lib/toc";
 import { MarkdownContent } from "./markdown-content";
 import { ArticleSpeaker } from "@/components/article/article-speaker";
@@ -18,11 +18,6 @@ export function ReadingExperience({ content, toc, title }: Props) {
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState("");
   const [copied, setCopied] = useState(false);
-
-  const readingMinutes = useMemo(
-    () => Math.max(1, Math.ceil(content.replace(/[#*`\n]/g, " ").trim().split(/\s+/).length / 220)),
-    [content],
-  );
 
   useEffect(() => {
     let frame = 0;
@@ -84,14 +79,27 @@ export function ReadingExperience({ content, toc, title }: Props) {
         <div className="reading-main" ref={articleRef}>
           <div className="reading-modebar">
             <div className="reading-mode-switch" role="group" aria-label="阅读模式">
-              <button type="button" className={mode === "rendered" ? "active" : ""} onClick={() => setMode("rendered")}>排版阅读</button>
-              <button type="button" className={mode === "source" ? "active" : ""} onClick={() => setMode("source")}>Markdown 源码</button>
+              <button
+                type="button"
+                className={mode === "rendered" ? "active" : ""}
+                onClick={() => setMode("rendered")}
+              >
+                排版阅读
+              </button>
+              <button
+                type="button"
+                className={mode === "source" ? "active" : ""}
+                onClick={() => setMode("source")}
+              >
+                Markdown 源码
+              </button>
             </div>
             <div className="reading-mode-meta">
-              <span>约 {readingMinutes} 分钟</span>
               <ArticleSpeaker key={title} title={title} description="" body={content} />
               {mode === "source" && (
-                <button type="button" className="reading-copy" onClick={copySource}>{copied ? "已复制" : "复制源码"}</button>
+                <button type="button" className="reading-copy" onClick={copySource}>
+                  {copied ? "已复制" : "复制源码"}
+                </button>
               )}
             </div>
           </div>
@@ -99,7 +107,9 @@ export function ReadingExperience({ content, toc, title }: Props) {
           {mode === "rendered" ? (
             <MarkdownContent content={content} className="reading-prose" />
           ) : (
-            <pre className="reading-source"><code>{content}</code></pre>
+            <pre className="reading-source">
+              <code>{content}</code>
+            </pre>
           )}
         </div>
 

@@ -9,6 +9,7 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ViewRecorder } from "@/components/ui/view-recorder";
 import { ViewCount } from "@/components/ui/view-count";
 import { viewCounts } from "@/lib/page-views";
+import { readingStats } from "@/lib/reading-time";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function ReadingChapterPage({ params }: Props) {
   const previous = index > 0 ? chapters[index - 1] : undefined;
   const next = index < chapters.length - 1 ? chapters[index + 1] : undefined;
   const toc = parseHeadings(chapter.body);
+  const stats = readingStats(chapter.body);
   const seriesHref = `/reading/${encodeURIComponent(series.slug)}`;
 
   return (
@@ -55,7 +57,8 @@ export default async function ReadingChapterPage({ params }: Props) {
         {chapter.summary && <p>{chapter.summary}</p>}
         <div className="reading-chapter-meta">
           <ViewCount kind="reading" id={series.slug} count={viewCounts("reading")[series.slug]} />
-          <span>{chapter.readingTime} 分钟阅读</span>
+          <span>约 {stats.characters.toLocaleString("zh-CN")} 字</span>
+          <span>约 {stats.minutes} 分钟阅读</span>
           <span>{chapter.updated}</span>
           <Link href={seriesHref}>查看目录 →</Link>
         </div>
