@@ -85,6 +85,11 @@ async function fetchFeed(url: string): Promise<string> {
 export async function importNews() {
   const results: Array<{ source: string; added: number; translated: number; failed: boolean }> = [];
   for (const feed of newsFeeds) {
+    // Summary-only feeds cannot produce publishable full-text articles.
+    if (!feed.fullText) {
+      results.push({ source: feed.name, added: 0, translated: 0, failed: false });
+      continue;
+    }
     let added = 0,
       translatedCount = 0;
     try {
