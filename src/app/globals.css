@@ -6,9 +6,46 @@
 @import "../styles/utilities.css" layer(utilities);
 /* Parallel news reading */
 /* Give detail pages a wider canvas while keeping prose measures independent. */
-.shell:has(.news-body, .article-layout, .reading-layout, .project-detail) {
+.shell:has(.article-layout, .reading-layout, .project-detail):not(:has(.news-body)) {
   max-width: 1440px;
   padding-inline: clamp(20px, 4vw, 64px);
+}
+.shell:has(.news-body) {
+  width: 100%;
+  max-width: calc(900px + 2 * clamp(20px, 4vw, 64px));
+  padding-inline: clamp(20px, 4vw, 64px);
+}
+.news-section:has(.news-body) {
+  padding-top: clamp(24px, 4vw, 48px);
+}
+.news-back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+.news-back-link:hover {
+  color: var(--accent);
+}
+.news-back-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.news-section:has(.news-body) > .article-head {
+  padding: 20px 0 24px;
+}
+.news-section:has(.news-body) > .article-head h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 12px 0 16px;
+  overflow-wrap: anywhere;
+}
+.news-section:has(.news-body) > .article-head > p {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+.news-section:has(.news-body) .news-reader {
+  margin-top: 20px;
 }
 .shell:has(.news-body, .article-layout, .reading-layout, .project-detail) .article-head > p {
   max-width: 68ch;

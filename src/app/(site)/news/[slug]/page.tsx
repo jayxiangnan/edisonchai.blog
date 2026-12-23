@@ -30,7 +30,7 @@ export default async function NewsDetail({ params }: Props) {
     <article className="news-section">
       <ViewRecorder kind="news" id={item.slug} />
       <ReadingProgress />
-      <Link href="/news">← 返回资讯</Link>
+      <Link className="news-back-link" href="/news">← 返回资讯</Link>
       <header className="article-head">
         <p className="news-meta">
           {item.category} · {item.date} · 约 {stats.characters.toLocaleString("zh-CN")} 字 ·{" "}
