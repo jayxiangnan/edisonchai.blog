@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 
-export function SeriesRail({ series, chapters }: {
-  series: string;
+export function SeriesRail({ chapters }: {
   chapters: { slug: string; title: string }[];
 }) {
   const [open, setOpen] = useState(false);
@@ -16,10 +14,10 @@ export function SeriesRail({ series, chapters }: {
         onClick={() => setOpen(!open)}>目录</button>
       <div className="reading-rail-links">
         {chapters.map((chapter) => (
-          <Link key={chapter.slug} href={`/reading/${encodeURIComponent(series)}/${encodeURIComponent(chapter.slug)}`}>
+          <a key={chapter.slug} href={`#chapter-${chapter.slug}`} aria-label={chapter.title} onClick={() => setOpen(false)}>
             <span className="reading-rail-tick" aria-hidden="true" />
             <span className="reading-rail-label">{chapter.title}</span>
-          </Link>
+          </a>
         ))}
       </div>
     </nav>

@@ -34,7 +34,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
 
   return (
     <div className="reading-detail">
-      <SeriesRail series={series.slug} chapters={chapters.map(({ slug, title }) => ({ slug, title }))} />
+      <SeriesRail chapters={chapters.map(({ slug, title }) => ({ slug, title }))} />
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-series-head">
         <Link href="/reading" className="reading-back">
@@ -80,6 +80,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
         {chapters.map((chapter, index) => (
           <Link
             key={chapter.slug}
+            id={`chapter-${chapter.slug}`}
             href={`/reading/${encodeURIComponent(series.slug)}/${encodeURIComponent(chapter.slug)}`}
             className="reading-chapter-row"
           >
