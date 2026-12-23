@@ -16,6 +16,24 @@ type Props = {
 
 export function ReadingExperience({ content, toc, title, series, chapter }: Props) {
   const articleRef = useRef<HTMLDivElement>(null);
+  const readerRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === readerRef.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === readerRef.current) await document.exitFullscreen();
+      else if (readerRef.current?.requestFullscreen) await readerRef.current.requestFullscreen();
+      else throw new Error("unsupported");
+      setFullscreenError("");
+    } catch {
+      setFullscreenError("当前浏览器无法进入全屏。");
+    }
+  }
   const [mode, setMode] = useState<"rendered" | "source">("rendered");
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState("");
@@ -148,6 +166,7 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
           </div>
         </nav>
       )}
+      <div className="reading-session" ref={readerRef}>
       <div className="reading-layout">
         <div className="reading-main" ref={articleRef}>
           <div className="reading-modebar">
@@ -170,6 +189,8 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
               </button>
             </div>
             <div className="reading-mode-meta">
+              <button type="button" className="reading-language-toggle" onClick={toggleFullscreen}
+                aria-pressed={fullscreen}>{fullscreen ? "退出全屏" : "全屏阅读"}</button>
               {mode === "rendered" && (
                 <button type="button" className="reading-language-toggle" onClick={toggleBilingual}
                   disabled={loading} aria-pressed={bilingual}>
@@ -184,6 +205,7 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
               )}
             </div>
           </div>
+          {fullscreenError && <p role="status">{fullscreenError}</p>}
           {translationError && <p role="status">{translationError}</p>}
           {mode === "rendered" && bilingual && translation ? (
             <div className="reading-parallel">
@@ -204,6 +226,7 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
           )}
         </div>
 
+      </div>
       </div>
     </>
   );
