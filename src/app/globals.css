@@ -5,7 +5,8 @@
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
 
- .reading-rail {
+/* The rail keeps a stable hit area. Only composited transforms animate. */
+.reading-rail {
   position: fixed;
   z-index: 20;
   left: 12px;
@@ -30,55 +31,77 @@
   flex-direction: column;
   max-height: 60vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .reading-rail a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 24px;
+  min-width: 36px;
   color: var(--text-2);
   text-decoration: none;
 }
 .reading-rail-tick {
   display: block;
   flex: none;
-  width: 14px;
-  height: 3px;
-  background: var(--muted);
-  opacity: .55;
-  transition: width 180ms ease, background 180ms ease, opacity 180ms ease;
+  width: 24px;
+  height: 2px;
+  transform: scaleX(.58);
+  transform-origin: left center;
+  background: currentColor;
+  opacity: .45;
+  transition: transform 220ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, background-color 180ms ease;
 }
-.reading-rail a.is-sub .reading-rail-tick { width: 9px; }
+.reading-rail a.is-sub .reading-rail-tick { transform: scaleX(.38); }
 .reading-rail a.is-active .reading-rail-tick,
 .reading-rail a:hover .reading-rail-tick,
 .reading-rail a:focus-visible .reading-rail-tick {
-  width: 24px;
-  background: var(--accent);
+  transform: scaleX(1);
+  background-color: var(--accent);
   opacity: 1;
 }
 .reading-rail-label {
-  display: none;
+  display: block;
   max-width: 220px;
   font-size: 13px;
   line-height: 1.5;
 }
+.reading-rail:not(.is-open) .reading-rail-label { display: none; }
 .reading-rail.is-open {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.reading-rail.is-open .reading-rail-label { display: block; }
-@media (min-width: 1360px) {
-  .reading-rail a:hover .reading-rail-label,
-  .reading-rail a:focus-visible .reading-rail-label {
+@media (min-width: 1120px) {
+  .reading-rail:not(.is-open) .reading-rail-links { overflow: visible; }
+  .reading-rail:not(.is-open) a .reading-rail-label {
     display: block;
+    position: absolute;
+    left: 34px;
+    top: 50%;
+    width: max-content;
+    max-width: min(280px, 24vw);
+    padding: 7px 11px;
     background: var(--surface);
-    padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 6px;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-5px, -50%);
+    transition: opacity 140ms ease, transform 180ms cubic-bezier(.2,.75,.25,1), visibility 0s linear 180ms;
+  }
+  .reading-rail:not(.is-open) a:hover .reading-rail-label,
+  .reading-rail:not(.is-open) a:focus-visible .reading-rail-label {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition-delay: 0s;
   }
 }
-@media (max-width: 1359px) {
+@media (max-width: 1119px) {
   .reading-rail {
     top: auto;
     bottom: 58px;
@@ -90,6 +113,9 @@
     border-radius: 8px;
   }
   .reading-rail:not(.is-open) .reading-rail-links { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-rail-tick, .reading-rail-label { transition: none !important; }
 }
 .reading-session:fullscreen {
   background: var(--bg);
