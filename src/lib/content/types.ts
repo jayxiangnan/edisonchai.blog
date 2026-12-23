@@ -25,6 +25,11 @@ export const articleSchema = z.object({
   coverAlt: z.string().optional(),
   media: z.array(mediaRefSchema).default([]),
   scheduledAt: z.string().optional(),
+  sourceUrl: z.string().url().optional(),
+  sourceName: z.string().optional(),
+  originalLanguage: z.enum(["en", "zh"]).optional(),
+  originalTitle: z.string().optional(),
+  translatedBody: z.string().optional(),
 });
 
 /** 日期必须是真实存在的 YYYY-MM-DD。 */
@@ -43,20 +48,19 @@ const isoDate = z
  * - 正文必填
  * - body 是文章 markdown 内容，不在 frontmatter 中
  */
-export const articleInputSchema = articleSchema
-  .extend({
-    slug: z.string().refine(isValidSlug, "slug 含非法字符（不接受 / \\ .. 或控制字符）"),
-    date: isoDate,
-    updated: isoDate.optional(),
-    scheduledAt: isoDate.optional(),
-    // 分类：允许中英文/数字/空格，禁止尖括号等注入字符，限制长度
-    category: z
-      .string()
-      .min(1)
-      .max(30)
-      .regex(/^[^\u0000-\u001f<>\\/]+$/, "分类含非法字符"),
-    body: z.string().min(1, "正文不能为空"),
-  });
+export const articleInputSchema = articleSchema.extend({
+  slug: z.string().refine(isValidSlug, "slug 含非法字符（不接受 / \\ .. 或控制字符）"),
+  date: isoDate,
+  updated: isoDate.optional(),
+  scheduledAt: isoDate.optional(),
+  // 分类：允许中英文/数字/空格，禁止尖括号等注入字符，限制长度
+  category: z
+    .string()
+    .min(1)
+    .max(30)
+    .regex(/^[^\u0000-\u001f<>\\/]+$/, "分类含非法字符"),
+  body: z.string().min(1, "正文不能为空"),
+});
 
 export type Article = z.infer<typeof articleSchema> & { body: string };
 export type ArticleMeta = z.infer<typeof articleSchema>;

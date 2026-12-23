@@ -1,0 +1,13 @@
+[Unit]
+Description=Import EdisonChai news feeds
+After=network-online.target edisonchai.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/edisonchai-views-release
+EnvironmentFile=/etc/edisonchai/news-import.env
+ExecStart=/usr/local/bin/node scripts/import-news.mjs
+NoNewPrivileges=true
+PrivateTmp=true

@@ -12,6 +12,7 @@ import { CommentSection } from "@/components/comments/comment-section";
 import { ViewRecorder } from "@/components/ui/view-recorder";
 import { ViewCount } from "@/components/ui/view-count";
 import { viewCounts } from "@/lib/page-views";
+import { NewsReader } from "@/components/news/news-reader";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -39,7 +40,23 @@ export default async function NewsDetail({ params }: Props) {
       </header>
       <div className="news-body prose">
         {item.cover && <MediaFigure src={item.cover} alt={item.coverAlt ?? ""} />}
-        <MarkdownContent content={item.body} />
+        {item.sourceUrl ? (
+          <>
+            <NewsReader
+              original={item.body}
+              translated={item.translatedBody}
+              originalTitle={item.originalTitle}
+              originalLanguage={item.originalLanguage}
+            />
+            <p>
+              <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">
+                阅读来源原文 · {item.sourceName || "来源"} ↗
+              </a>
+            </p>
+          </>
+        ) : (
+          <MarkdownContent content={item.body} />
+        )}
         {item.media.map((media, index) =>
           media.type === "image" ? (
             <MediaFigure key={index} src={media.src} alt={media.alt} caption={media.caption} />

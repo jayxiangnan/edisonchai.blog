@@ -4,3 +4,56 @@
 @import "../styles/base.css" layer(base);
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
+/* Parallel news reading */
+.news-reader {
+  min-width: 0;
+}
+.news-reader-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.news-reader-tools button {
+  border: 1px solid var(--line, #64748b);
+  border-radius: 6px;
+  padding: 8px 14px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.news-reader-tools button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.news-parallel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.news-parallel > section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.news-parallel > section + section {
+  border-left: 1px solid var(--line, #64748b);
+  padding-left: 24px;
+}
+.news-reader:fullscreen {
+  background: var(--bg, #111827);
+  color: var(--text, #f8fafc);
+  padding: clamp(20px, 4vw, 64px);
+  overflow: auto;
+}
+@media (max-width: 700px) {
+  .news-parallel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .news-parallel > section + section {
+    border-left: 0;
+    padding-left: 0;
+    border-top: 1px solid var(--line, #64748b);
+    padding-top: 16px;
+  }
+}

@@ -27,6 +27,14 @@ SQLite WAL 适合单机磁盘，不适合跨主机共享文件或无持久磁盘
 
 ## 检查
 
+## 自动资讯与双语阅读
+
+来源白名单位于 `src/lib/news-feeds.ts`。定时任务从 RSS/Atom 获取标题和最多 1,200 字符的来源摘要，按原文链接去重，写入现有 SQLite 资讯表。完整内容通过来源链接访问。使用 LibreTranslate 翻译摘要及标题。未配置或翻译失败时仍显示原文，下次采集会重试尚未翻译的记录。已有译文在桌面端左中文右英文，小屏纵向排列，可进入全屏。
+
+自托管实例可在安装 Docker Compose 的服务器上运行 `docker compose -f deploy/libretranslate/compose.yaml up -d`。首次启动下载模型，需检查容器日志和内存使用。站点服务环境配置 `LIBRETRANSLATE_URL=http://127.0.0.1:5000`，可选配置 `LIBRETRANSLATE_API_KEY`。端口仅绑定本机。生产部署建议固定已验证的镜像版本或 digest，并检查 AGPL 许可义务。翻译质量和资源占用需用实际资讯验证。
+
+生产服务环境设置随机的 `NEWS_IMPORT_SECRET`。在服务器创建权限为 600 的 `/etc/edisonchai/news-import.env`，写入相同密钥。检查 `deploy/systemd/` 内的目录、用户和 Node 路径后，将两个 unit 安装到 `/etc/systemd/system/`，执行 `sudo systemctl daemon-reload` 和 `sudo systemctl enable --now edisonchai-news.timer`。手动运行 `sudo systemctl start edisonchai-news.service`，用 `journalctl -u edisonchai-news.service` 查看各来源结果。任务每六小时运行一次。站点服务须加载翻译密钥并保持数据库可写。
+
 ```bash
 npm run lint
 npm run typecheck
