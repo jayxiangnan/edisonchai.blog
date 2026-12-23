@@ -4,7 +4,7 @@ if (!process.env.NEWS_IMPORT_SECRET) throw new Error("NEWS_IMPORT_SECRET is requ
 const response = await fetch(endpoint, {
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.NEWS_IMPORT_SECRET}` },
-  signal: AbortSignal.timeout(300000),
+  signal: AbortSignal.timeout(1800000),
 });
 if (!response.ok) throw new Error(`News import failed: HTTP ${response.status}`);
 const result = await response.json();

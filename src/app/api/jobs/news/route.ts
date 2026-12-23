@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { importNews } from "@/lib/news-import";
 
 export const runtime = "nodejs";
-export const maxDuration = 300;
+export const maxDuration = 1800;
 
 export async function POST(request: Request) {
   const secret = process.env.NEWS_IMPORT_SECRET;
