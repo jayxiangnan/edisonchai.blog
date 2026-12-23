@@ -13,9 +13,17 @@
 .shell:has(.news-body, .article-layout, .reading-layout, .project-detail) .article-head > p {
   max-width: 68ch;
 }
-.news-section:has(.news-body) .news-body {
-  max-width: none;
+.news-section:has(.news-body) {
   width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.news-section:has(.news-body) > .news-body,
+.news-section:has(.news-body) > .comment-section {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  box-sizing: border-box;
 }
 .news-reader:not(:has(.news-parallel)) > .prose {
   max-width: 75ch;
