@@ -1,0 +1,37 @@
+[
+  {
+    "id": "edb53e72-6679-4c1b-9034-b497c7392260",
+    "targetType": "reading",
+    "targetSlug": "hexi-corridor/河西走廊·一条走廊的两千年",
+    "parentId": null,
+    "author": "向南",
+    "body": "文章不错，继续努力",
+    "createdAt": "2026-12-22T08:14:16.756Z",
+    "status": "visible",
+    "isAdmin": false
+  },
+  {
+    "id": "935bd7c9-dc4a-4987-9697-90bbe8a025a2",
+    "targetType": "reading",
+    "targetSlug": "hexi-corridor/河西走廊·一条走廊的两千年",
+    "parentId": "edb53e72-6679-4c1b-9034-b497c7392260",
+    "replyTo": "向南",
+    "author": "edison",
+    "body": "不错不错真不错",
+    "createdAt": "2026-12-22T08:14:38.544Z",
+    "status": "visible",
+    "isAdmin": false
+  },
+  {
+    "id": "30c39928-4fd7-4d5a-8785-251b07550f84",
+    "targetType": "reading",
+    "targetSlug": "hexi-corridor/河西走廊·一条走廊的两千年",
+    "parentId": "edb53e72-6679-4c1b-9034-b497c7392260",
+    "replyTo": "edison",
+    "author": "edison1",
+    "body": "你说不错就不错",
+    "createdAt": "2026-12-22T08:14:49.753Z",
+    "status": "visible",
+    "isAdmin": false
+  }
+]
