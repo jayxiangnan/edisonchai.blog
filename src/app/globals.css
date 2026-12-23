@@ -736,3 +736,29 @@ button.route-button.reading-chapter-row:last-child {
 button.route-button.reading-chapter-row:target {
   background: var(--accent-soft);
 }
+
+/* Keep navigation feedback short so reading can begin immediately. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 220ms cubic-bezier(.2,.75,.25,1) both;
+  }
+  .route-button,
+  .btn,
+  .reading-pager a,
+  .text-link {
+    transition: background-color 160ms ease, color 160ms ease,
+      border-color 160ms ease, transform 160ms cubic-bezier(.2,.75,.25,1);
+  }
+  .route-button:active,
+  .btn:active,
+  .reading-pager a:active {
+    transform: scale(.99);
+  }
+}
+@keyframes page-enter {
+  from { opacity: .65; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
