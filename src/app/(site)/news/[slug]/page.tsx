@@ -46,6 +46,7 @@ export default async function NewsDetail({ params }: Props) {
         {item.sourceUrl ? (
           <>
             <NewsReader
+              slug={item.slug}
               original={item.body}
               translated={item.translatedBody}
               originalTitle={item.originalTitle}

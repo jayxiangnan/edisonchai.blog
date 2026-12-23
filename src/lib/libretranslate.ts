@@ -48,19 +48,25 @@ export async function translateFullNews(title: string, body: string, source: Lan
     .map((part) => part.trim())
     .filter(Boolean);
   if (!paragraphs.length) return undefined;
-  const pairs: { original: string; translated: string }[] = [];
+  // Bound concurrency so a local translation model can make progress without
+  // overwhelming its worker pool. Preserve source order in the result.
+  const pairs: { original: string; translated: string }[] = new Array(paragraphs.length);
+  let cursor = 0;
   let translatedTitle: string | undefined;
-  for (const paragraph of paragraphs) {
-    const result = await translateParagraph(title, paragraph, source);
-    if (!result) return undefined;
-    translatedTitle ??= result.title;
-    pairs.push({ original: paragraph, translated: result.body });
+  let failed = false;
+  async function worker() {
+    while (!failed) {
+      const index = cursor++;
+      if (index >= paragraphs.length) return;
+      const result = await translateParagraph(title, paragraphs[index], source);
+      if (!result) { failed = true; return; }
+      translatedTitle ??= result.title;
+      pairs[index] = { original: paragraphs[index], translated: result.body };
+    }
   }
-  return {
-    title: translatedTitle!,
-    body: pairs.map((pair) => pair.translated).join("\n\n"),
-    pairs,
-  };
+  await Promise.all(Array.from({ length: Math.min(3, paragraphs.length) }, worker));
+  if (failed || !translatedTitle) return undefined;
+  return { title: translatedTitle, body: pairs.map((pair) => pair.translated).join("\n\n"), pairs };
 }
 
 async function translateParagraph(title: string, body: string, source: Language) {

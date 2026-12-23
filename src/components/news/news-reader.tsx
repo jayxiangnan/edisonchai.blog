@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MarkdownContent } from "@/components/reading/markdown-content";
 
 type Props = {
+  slug: string;
   original: string;
   translated?: string;
   originalTitle?: string;
@@ -13,14 +14,20 @@ type Props = {
 };
 
 export function NewsReader({
+  slug,
   original,
-  translated,
+  translated: initialTranslated,
   originalTitle,
   translatedTitle,
   originalLanguage = "en",
   translationPairs,
 }: Props) {
+  const [translated, setTranslated] = useState(initialTranslated);
+  const [resultTitle, setResultTitle] = useState(translatedTitle);
+  const [pairs, setPairs] = useState(translationPairs);
+  const [loading, setLoading] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const [bilingual, setBilingual] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -41,15 +48,36 @@ export function NewsReader({
       setError("无法进入全屏，请检查浏览器权限。");
     }
   }
+  async function toggleBilingual() {
+    if (bilingual || translated) { setBilingual(!bilingual); return; }
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/news/translate", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.translated) throw new Error(result.error || "翻译失败，请重试");
+      setTranslated(result.translated);
+      setResultTitle(result.title);
+      setPairs(result.pairs);
+      setBilingual(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "翻译失败，请重试");
+    } finally { setLoading(false); }
+  }
   return (
     <div className="news-reader" ref={ref}>
       <div className="news-reader-tools">
+        <button type="button" onClick={toggleBilingual} disabled={loading} aria-pressed={bilingual}>
+          {loading ? "正在翻译…" : bilingual ? "关闭双语" : "英汉双语"}
+        </button>
         <button type="button" onClick={toggleFullscreen} aria-pressed={fullscreen}>
           {fullscreen ? "退出全屏" : "全屏阅读"}
         </button>
         {error && <span role="status">{error}</span>}
       </div>
-      {translated ? (
+      {translated && bilingual ? (
         <div className="news-parallel">
           <div className="news-parallel-head">
             {(["zh", "en"] as const).map((language) => (
@@ -64,8 +92,8 @@ export function NewsReader({
           <div className="news-parallel-head news-parallel-titles">
             {(["zh", "en"] as const).map((language) => (
               <div key={language} lang={language === "zh" ? "zh-CN" : "en"}>
-                {(language === originalLanguage ? originalTitle : translatedTitle) && (
-                  <h3>{language === originalLanguage ? originalTitle : translatedTitle}</h3>
+                {(language === originalLanguage ? originalTitle : resultTitle) && (
+                  <h3>{language === originalLanguage ? originalTitle : resultTitle}</h3>
                 )}
               </div>
             ))}
@@ -75,8 +103,8 @@ export function NewsReader({
             translated={translated}
             originalLanguage={originalLanguage}
             originalTitle={originalTitle}
-            translatedTitle={translatedTitle}
-            translationPairs={translationPairs}
+            translatedTitle={resultTitle}
+            translationPairs={pairs}
           />
         </div>
       ) : (
@@ -93,7 +121,7 @@ function ParallelBody({
   originalTitle,
   translatedTitle,
   translationPairs,
-}: Props & { translated: string }) {
+}: Omit<Props, "slug"> & { translated: string }) {
   // Legacy translations have no reliable paragraph mapping. The importer
   // refreshes them with explicit pairs when the feed is processed again.
   const validPairs =

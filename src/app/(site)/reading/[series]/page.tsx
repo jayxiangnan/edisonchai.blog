@@ -1,3 +1,4 @@
+import { SeriesRail } from "@/components/reading/series-rail";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -33,6 +34,7 @@ export default async function ReadingSeriesPage({ params }: Props) {
 
   return (
     <div className="reading-detail">
+      <SeriesRail series={series.slug} chapters={chapters.map(({ slug, title }) => ({ slug, title }))} />
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-series-head">
         <Link href="/reading" className="reading-back">
