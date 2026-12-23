@@ -9,6 +9,9 @@ import { VideoPlayer } from "@/components/media/video-player";
 import { ArticleSpeaker } from "@/components/article/article-speaker";
 import { ReadingProgress } from "@/components/article/reading-progress";
 import { CommentSection } from "@/components/comments/comment-section";
+import { ViewRecorder } from "@/components/ui/view-recorder";
+import { ViewCount } from "@/components/ui/view-count";
+import { viewCounts } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -22,17 +25,30 @@ export default async function NewsDetail({ params }: Props) {
   if (!item) notFound();
   return (
     <article className="news-section">
+      <ViewRecorder kind="news" id={item.slug} />
       <ReadingProgress />
       <Link href="/news">← 返回资讯</Link>
       <header className="article-head">
-        <p className="news-meta">{item.category} · {item.date}</p>
-        <h1>{item.title}</h1><p>{item.description}</p>
+        <p className="news-meta">
+          {item.category} · {item.date}
+        </p>
+        <h1>{item.title}</h1>
+        <p>{item.description}</p>
+        <ViewCount kind="news" id={item.slug} count={viewCounts("news")[item.slug]} />
         <ArticleSpeaker title={item.title} description={item.description} body={item.body} />
       </header>
       <div className="news-body prose">
         {item.cover && <MediaFigure src={item.cover} alt={item.coverAlt ?? ""} />}
         <MarkdownContent content={item.body} />
-        {item.media.map((media, index) => media.type === "image" ? <MediaFigure key={index} src={media.src} alt={media.alt} caption={media.caption} /> : media.type === "audio" ? <AudioPlayer key={index} src={media.src} title={media.alt || "音频"} /> : <VideoPlayer key={index} src={media.src} poster={media.poster} note={media.caption} />)}
+        {item.media.map((media, index) =>
+          media.type === "image" ? (
+            <MediaFigure key={index} src={media.src} alt={media.alt} caption={media.caption} />
+          ) : media.type === "audio" ? (
+            <AudioPlayer key={index} src={media.src} title={media.alt || "音频"} />
+          ) : (
+            <VideoPlayer key={index} src={media.src} poster={media.poster} note={media.caption} />
+          ),
+        )}
       </div>
       <CommentSection targetType="news" targetSlug={item.slug} />
     </article>

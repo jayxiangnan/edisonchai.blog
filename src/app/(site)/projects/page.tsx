@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProjectShowcase } from "@/components/home/project-showcase";
@@ -12,9 +13,14 @@ export default function Projects() {
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow"><i aria-hidden="true" />WORK / 项目</p>
+        <p className="eyebrow">
+          <i aria-hidden="true" />
+          WORK / 项目
+        </p>
         <h1>项目</h1>
-        <p>产品、开源、实验与写作的持续记录{projects.length ? `，共 ${projects.length} 个。` : "。"}</p>
+        <p>
+          产品、开源、实验与写作的持续记录{projects.length ? `，共 ${projects.length} 个。` : "。"}
+        </p>
       </header>
       {projects.length ? (
         <ProjectShowcase />

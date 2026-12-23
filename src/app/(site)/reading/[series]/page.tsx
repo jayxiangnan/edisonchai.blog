@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { readingRepository } from "@/lib/reading/repository";
+import { ViewRecorder } from "@/components/ui/view-recorder";
+import { ViewCount } from "@/components/ui/view-count";
+import { viewCounts } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
 
@@ -25,19 +28,35 @@ export default async function ReadingSeriesPage({ params }: Props) {
 
   return (
     <>
+      <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-series-head">
-        <Link href="/reading" className="reading-back">← 全部连载</Link>
-        <p className="eyebrow"><i aria-hidden="true" />SERIES / 目录</p>
+        <Link href="/reading" className="reading-back">
+          ← 全部连载
+        </Link>
+        <p className="eyebrow">
+          <i aria-hidden="true" />
+          SERIES / 目录
+        </p>
         <h1>{series.title}</h1>
         <p className="reading-series-desc">{series.description}</p>
+        <ViewCount kind="reading" id={series.slug} count={viewCounts("reading")[series.slug]} />
         <div className="reading-series-actions">
           <div className="reading-series-stats">
-            <span><b>{chapters.length}</b> 个章节</span>
-            <span><b>{minutes}</b> 分钟阅读</span>
+            <span>
+              <b>{chapters.length}</b> 个章节
+            </span>
+            <span>
+              <b>{minutes}</b> 分钟阅读
+            </span>
           </div>
-          <Link href={`/reading/${encodeURIComponent(series.slug)}/${encodeURIComponent(first.slug)}`} className="btn btn-primary">
+          <Link
+            href={`/reading/${encodeURIComponent(series.slug)}/${encodeURIComponent(first.slug)}`}
+            className="btn btn-primary"
+          >
             开始阅读
-            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </Link>
         </div>
       </header>
@@ -59,13 +78,17 @@ export default async function ReadingSeriesPage({ params }: Props) {
               <strong>{chapter.title}</strong>
               {chapter.summary && <small>{chapter.summary}</small>}
             </span>
-            <span className="reading-chapter-time">{chapter.readingTime} 分钟 <i aria-hidden="true">→</i></span>
+            <span className="reading-chapter-time">
+              {chapter.readingTime} 分钟 <i aria-hidden="true">→</i>
+            </span>
           </Link>
         ))}
       </section>
 
       <div className="reading-directory-foot">
-        <Link href="/reading" className="btn btn-secondary btn-sm">返回连载列表</Link>
+        <Link href="/reading" className="btn btn-secondary btn-sm">
+          返回连载列表
+        </Link>
         <span>按顺序阅读，体验更完整。</span>
       </div>
     </>

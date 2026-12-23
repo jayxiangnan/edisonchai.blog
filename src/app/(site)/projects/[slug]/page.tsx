@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { projectRepository } from "@/lib/project-repository";
 import { CommentSection } from "@/components/comments/comment-section";
+import { ViewRecorder } from "@/components/ui/view-recorder";
+import { ViewCount } from "@/components/ui/view-count";
+import { viewCounts } from "@/lib/page-views";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projectRepository.get(slug);
-  return project
-    ? { title: project.title, description: project.summary }
-    : { title: "项目未找到" };
+  return project ? { title: project.title, description: project.summary } : { title: "项目未找到" };
 }
 
 function paragraphs(text?: string) {
@@ -23,7 +24,11 @@ function paragraphs(text?: string) {
     .filter(Boolean);
 }
 
-const SECTIONS: { key: "background" | "problem" | "approach" | "contribution"; label: string; code: string }[] = [
+const SECTIONS: {
+  key: "background" | "problem" | "approach" | "contribution";
+  label: string;
+  code: string;
+}[] = [
   { key: "background", label: "背景", code: "BACKGROUND" },
   { key: "problem", label: "问题", code: "PROBLEM" },
   { key: "approach", label: "做法", code: "APPROACH" },
@@ -36,28 +41,54 @@ export default async function ProjectDetailPage({ params }: Props) {
   if (!project) notFound();
 
   const links = [
-    project.repositoryUrl && { href: project.repositoryUrl, label: "代码仓库 ↗", external: /^https?:\/\//.test(project.repositoryUrl) },
-    project.demoUrl && { href: project.demoUrl, label: "在线演示 ↗", external: /^https?:\/\//.test(project.demoUrl) },
-    project.articleUrl && { href: project.articleUrl, label: "相关文章 →", external: /^https?:\/\//.test(project.articleUrl) },
+    project.repositoryUrl && {
+      href: project.repositoryUrl,
+      label: "代码仓库 ↗",
+      external: /^https?:\/\//.test(project.repositoryUrl),
+    },
+    project.demoUrl && {
+      href: project.demoUrl,
+      label: "在线演示 ↗",
+      external: /^https?:\/\//.test(project.demoUrl),
+    },
+    project.articleUrl && {
+      href: project.articleUrl,
+      label: "相关文章 →",
+      external: /^https?:\/\//.test(project.articleUrl),
+    },
   ].filter((item): item is { href: string; label: string; external: boolean } => Boolean(item));
 
   const status = project.details?.status;
 
   return (
     <>
+      <ViewRecorder kind="projects" id={project.slug} />
       <header className="page-head">
         <div>
-          <p className="eyebrow"><i aria-hidden="true" />{project.type} / 项目</p>
+          <p className="eyebrow">
+            <i aria-hidden="true" />
+            {project.type} / 项目
+          </p>
           <h1>{project.title}</h1>
           <p>{project.summary}</p>
+          <ViewCount
+            kind="projects"
+            id={project.slug}
+            count={viewCounts("projects")[project.slug]}
+          />
         </div>
-        <Link className="text-link" href="/projects">← 全部项目</Link>
+        <Link className="text-link" href="/projects">
+          ← 全部项目
+        </Link>
       </header>
 
       <article className="project-detail">
         <div className="project-detail-main">
           <section className="project-section">
-            <h2 className="caption"><b>项目概览</b><span>OVERVIEW</span></h2>
+            <h2 className="caption">
+              <b>项目概览</b>
+              <span>OVERVIEW</span>
+            </h2>
             <p className="project-lead">{project.detail}</p>
           </section>
 
@@ -66,9 +97,14 @@ export default async function ProjectDetailPage({ params }: Props) {
             if (content.length === 0) return null;
             return (
               <section className="project-section" key={section.key}>
-                <h2 className="caption"><b>{section.label}</b><span>{section.code}</span></h2>
+                <h2 className="caption">
+                  <b>{section.label}</b>
+                  <span>{section.code}</span>
+                </h2>
                 <div className="prose">
-                  {content.map((text, i) => <p key={i}>{text}</p>)}
+                  {content.map((text, i) => (
+                    <p key={i}>{text}</p>
+                  ))}
                 </div>
               </section>
             );
@@ -88,7 +124,11 @@ export default async function ProjectDetailPage({ params }: Props) {
           )}
           <div className="project-fact">
             <span>技术栈</span>
-            <div className="techs">{project.technologies.map((t) => <span key={t}>{t}</span>)}</div>
+            <div className="techs">
+              {project.technologies.map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+            </div>
           </div>
           {links.length > 0 && (
             <div className="project-fact">

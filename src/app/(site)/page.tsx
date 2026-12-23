@@ -4,6 +4,9 @@ import { articles } from "@/lib/content";
 import { projectRepository } from "@/lib/project-repository";
 import { newsItems } from "@/lib/news";
 import { readingRepository } from "@/lib/reading/repository";
+import { totalViews } from "@/lib/page-views";
+
+export const dynamic = "force-dynamic";
 import { OrbitPortrait } from "@/components/home/orbit-portrait";
 import { PostCard } from "@/components/home/post-card";
 import { ProjectShowcase } from "@/components/home/project-showcase";
@@ -64,6 +67,10 @@ export default function Home() {
                 <span>
                   {module.unit}
                   {module.label}
+                </span>
+                <span>
+                  {totalViews(module.href.slice(1) as "blog" | "projects" | "news" | "reading")}{" "}
+                  次浏览
                 </span>
               </Link>
             ))}

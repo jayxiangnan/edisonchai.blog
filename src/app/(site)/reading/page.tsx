@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { readingRepository } from "@/lib/reading/repository";
+import { viewCounts } from "@/lib/page-views";
+import { ViewCount } from "@/components/ui/view-count";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = {
@@ -12,12 +14,16 @@ export const dynamic = "force-dynamic";
 
 export default function ReadingIndex() {
   const series = readingRepository.published();
+  const views = viewCounts("reading");
   const chapterCount = series.reduce((sum, item) => sum + item.chapters.length, 0);
 
   return (
     <>
       <header className="page-head">
-        <p className="eyebrow"><i aria-hidden="true" />READING / 连载</p>
+        <p className="eyebrow">
+          <i aria-hidden="true" />
+          READING / 连载
+        </p>
         <h1>把零散的内容，读成一条完整的线</h1>
         <p>
           {series.length
@@ -34,8 +40,16 @@ export default function ReadingIndex() {
             title="连载目录还在准备"
             description="长篇内容会按系列整理到这里。你可以先看看已经发布的文章。"
             compact
-            action={<Link className="btn btn-primary" href="/blog">浏览文章</Link>}
-            links={<Link className="btn btn-secondary" href="/projects">看看项目</Link>}
+            action={
+              <Link className="btn btn-primary" href="/blog">
+                浏览文章
+              </Link>
+            }
+            links={
+              <Link className="btn btn-secondary" href="/projects">
+                看看项目
+              </Link>
+            }
           />
         </div>
       ) : (
@@ -55,6 +69,7 @@ export default function ReadingIndex() {
                 <h2>{item.title}</h2>
                 <p>{item.description}</p>
                 <div className="reading-series-meta">
+                  <ViewCount count={views[item.slug]} />
                   <span>{item.chapters.length} 章</span>
                   <span>约 {minutes} 分钟</span>
                   <span className="reading-series-enter">进入目录 →</span>

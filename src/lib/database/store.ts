@@ -33,6 +33,10 @@ export function database(): DatabaseSync {
     CREATE TABLE IF NOT EXISTS media_blobs (
       key TEXT PRIMARY KEY, mime TEXT NOT NULL, bytes BLOB NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS page_views (
+      kind TEXT NOT NULL, key TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (kind, key)
+    );
   `);
   global.edisonDatabase = db;
   return db;

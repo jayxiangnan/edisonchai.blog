@@ -3877,3 +3877,5 @@ body:has(.reading-status) {
 .heat button:disabled {
   cursor: default;
 }
+
+.view-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
