@@ -45,7 +45,7 @@ export function RailScroll({ children, activeId }: { children: ReactNode; active
   }
   function preview(target: EventTarget | null) {
     if (!(target instanceof Element)) return;
-    const link = target.closest<HTMLAnchorElement>("a[data-rail-id]");
+    const link = target.closest<HTMLElement>("[data-rail-id]");
     if (!link) { setTip(null); return; }
     const rect = link.getBoundingClientRect();
     setTip({ text: link.getAttribute("aria-label") || "", top: Math.max(32, Math.min(window.innerHeight - 32, rect.top + rect.height / 2)) });

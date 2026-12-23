@@ -15,10 +15,15 @@ export function SeriesRail({ chapters }: {
         onClick={() => setOpen(!open)}>目录</button>
       <RailScroll>
         {chapters.map((chapter) => (
-          <a key={chapter.slug} data-rail-id={chapter.slug} href={`#chapter-${chapter.slug}`} aria-label={chapter.title} onClick={() => setOpen(false)}>
+          <button key={chapter.slug} type="button" data-rail-id={chapter.slug} aria-label={chapter.title}
+            onClick={() => {
+              setOpen(false);
+              const row = document.getElementById(`chapter-${chapter.slug}`);
+              row?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+            }}>
             <span className="reading-rail-tick" aria-hidden="true" />
             <span className="reading-rail-label">{chapter.title}</span>
-          </a>
+          </button>
         ))}
       </RailScroll>
     </nav>
