@@ -19,6 +19,7 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
   const [mode, setMode] = useState<"rendered" | "source">("rendered");
   const [progress, setProgress] = useState(0);
   const [activeId, setActiveId] = useState("");
+  const [railOpen, setRailOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [bilingual, setBilingual] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -88,18 +89,25 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
     if (!root) return;
     const headings = Array.from(root.querySelectorAll<HTMLElement>("h2[id], h3[id]"));
     if (!headings.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target.id) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-15% 0px -70% 0px", threshold: [0, 1] },
-    );
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
-  }, [mode, content]);
+    let frame = 0;
+    const update = () => {
+      const line = window.innerHeight * 0.25;
+      const current = headings.filter((heading) => heading.getBoundingClientRect().top <= line).at(-1);
+      setActiveId(current?.id ?? headings[0].id);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [mode, content, bilingual]);
 
   async function copySource() {
     try {
@@ -114,6 +122,32 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
   return (
     <>
       <ProgressIndicator progress={progress} />
+      {toc.length > 0 && mode === "rendered" && (
+        <nav className={`reading-rail${railOpen ? " is-open" : ""}`} aria-label="章节速览"
+          onMouseLeave={() => {
+            if (!document.activeElement || !document.activeElement.closest(".reading-rail")) setRailOpen(false);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setRailOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setRailOpen(false);
+          }}>
+          <button type="button" className="reading-rail-toggle" aria-expanded={railOpen}
+            onClick={() => setRailOpen(!railOpen)}>目录</button>
+          <div className="reading-rail-links">
+          {toc.map((item) => (
+            <a key={`${item.id}-rail`} href={`#${item.id}`} aria-label={item.text}
+              aria-current={activeId === item.id ? "location" : undefined}
+              className={`${item.level === 3 ? "is-sub " : ""}${activeId === item.id ? "is-active" : ""}`}
+              onClick={() => setRailOpen(false)}>
+              <span className="reading-rail-tick" aria-hidden="true" />
+              <span className="reading-rail-label">{item.text}</span>
+            </a>
+          ))}
+          </div>
+        </nav>
+      )}
       <div className="reading-layout">
         <div className="reading-main" ref={articleRef}>
           <div className="reading-modebar">
@@ -151,26 +185,13 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
             </div>
           </div>
           {translationError && <p role="status">{translationError}</p>}
-          {toc.length > 0 && mode === "rendered" && (
-            <details className="reading-inline-toc">
-              <summary>本页目录</summary>
-              <nav aria-label="本页目录">
-                {toc.map((item) => (
-                  <a key={`${item.id}-${item.text}`} href={`#${item.id}`}
-                    className={activeId === item.id ? "is-active" : ""}>
-                    {item.text}
-                  </a>
-                ))}
-              </nav>
-            </details>
-          )}
           {mode === "rendered" && bilingual && translation ? (
             <div className="reading-parallel">
               <div className="reading-parallel-labels" aria-hidden="true"><span>中文</span><span>English</span></div>
               {translation.map((pair, index) => (
                 <div className="reading-parallel-row" key={index}>
-                  <div lang="zh-CN"><MarkdownContent content={sourceLanguage === "zh" ? pair.original : pair.translated} /></div>
-                  <div lang="en"><span className="reading-parallel-mobile-label">English</span><MarkdownContent content={sourceLanguage === "en" ? pair.original : pair.translated} /></div>
+                  <div lang="zh-CN"><MarkdownContent content={sourceLanguage === "zh" ? pair.original : matchMarkdownBlock(pair.original, pair.translated)} /></div>
+                  <div lang="en"><span className="reading-parallel-mobile-label">English</span><MarkdownContent content={sourceLanguage === "en" ? pair.original : matchMarkdownBlock(pair.original, pair.translated)} /></div>
                 </div>
               ))}
             </div>
@@ -186,4 +207,12 @@ export function ReadingExperience({ content, toc, title, series, chapter }: Prop
       </div>
     </>
   );
+}
+
+// Translation services may strip Markdown prefixes. Restore block formatting
+// from the source so quotes and headings retain the same visual treatment.
+function matchMarkdownBlock(original: string, translated: string) {
+  const prefix = original.match(/^(#{1,6}\s+|>\s*|[-*+]\s+|\d+\.\s+)/)?.[0];
+  if (!prefix || translated.startsWith(prefix)) return translated;
+  return prefix + translated.replace(/^(#{1,6}\s+|>\s*)/, "");
 }

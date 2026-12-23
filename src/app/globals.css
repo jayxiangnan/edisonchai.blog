@@ -5,6 +5,108 @@
 @import "../styles/components.css" layer(components);
 @import "../styles/utilities.css" layer(utilities);
 
+.reading-rail-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  padding: 8px;
+  cursor: pointer;
+}
+.reading-rail-links {
+  display: none;
+  flex-direction: column;
+}
+.reading-rail.is-open .reading-rail-links {
+  display: flex;
+}
+.reading-parallel .prose blockquote {
+  background: var(--accent-soft);
+  border-left: 2px solid var(--accent);
+  padding: 18px 22px;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+@media (max-width: 1359px) {
+  .reading-rail {
+    position: fixed;
+    z-index: 20;
+    left: 12px;
+    bottom: 58px;
+    max-width: min(280px, calc(100vw - 24px));
+    max-height: 55vh;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .reading-rail a {
+    display: block;
+    padding: 6px 10px;
+    color: var(--text-2);
+  }
+  .reading-rail-label {
+    display: block;
+    font-size: 13px;
+  }
+}
+
+.reading-rail {
+  display: none;
+}
+@media (min-width: 1360px) {
+  .reading-rail {
+    position: fixed;
+    z-index: 5;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    max-height: 72vh;
+    overflow: auto;
+    padding: 8px 10px;
+    scrollbar-width: thin;
+  }
+  .reading-rail a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 20px;
+    color: var(--muted);
+  }
+  .reading-rail-tick {
+    flex: none;
+    width: 14px;
+    height: 3px;
+    background: var(--line-2, var(--muted));
+  }
+  .reading-rail a.is-sub .reading-rail-tick {
+    width: 8px;
+  }
+  .reading-rail a.is-active .reading-rail-tick,
+  .reading-rail a:hover .reading-rail-tick,
+  .reading-rail a:focus-visible .reading-rail-tick {
+    width: 22px;
+    background: var(--accent);
+  }
+  .reading-rail-label {
+    display: none;
+    max-width: 180px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .reading-rail.is-open {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .reading-rail.is-open .reading-rail-label {
+    display: block;
+  }
+  .reading-rail a.is-active {
+    color: var(--accent);
+  }
+}
 .reading-detail .reading-layout {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
