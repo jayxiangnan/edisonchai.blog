@@ -47,9 +47,6 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
               {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
                 <circle className="current-city-wave wave-one" r="18" />
                 <circle className="current-city-wave wave-two" r="18" />
-                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) =>
-                  <path key={angle} className="current-city-ray" d="M 0 -11 L 0 -23" transform={`rotate(${angle})`} />
-                )}
                 <circle className="current-city-ring" r="13" />
               </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />

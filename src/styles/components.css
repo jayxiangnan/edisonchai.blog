@@ -4199,7 +4199,6 @@ body:has(.reading-status) {
 .current-city-beacon .current-city-ring { fill: color-mix(in srgb, var(--current-city) 22%, transparent); stroke-width: 2; }
 .current-city-wave { fill: none; stroke: var(--current-city); stroke-width: 1.7; transform-box: fill-box; transform-origin: center; animation: city-beacon-wave 2.6s ease-out infinite; }
 .current-city-wave.wave-two { animation-delay: -1.3s; }
-.current-city-ray { stroke: var(--current-city); stroke-width: 1.8; stroke-linecap: round; opacity: .8; }
 .is-current-city .china-marker-dot { filter: drop-shadow(0 0 4px var(--current-city)); }
 @keyframes city-beacon-wave {
   0% { transform: scale(.55); opacity: .9; }
