@@ -4221,3 +4221,5 @@ body:has(.reading-status) {
 .life-map-controls span { min-width: 34px; text-align: center; font: 11px var(--font-mono); }
 .life-map-controls .life-map-reset { padding: 0 6px; font-size: 11px; }
 .life-map-viewport { box-sizing: border-box; padding-right: clamp(10px, 2%, 20px); }
+/* The map handles two-finger pinch gestures within its own viewport. */
+.life-map-viewport .china-map-art { touch-action: none; }

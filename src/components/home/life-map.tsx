@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import chinaMap from "@/data/china-map.json";
 import { cityCoordinates, currentCity, locatePlace, mapPoint, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
@@ -38,6 +38,74 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     const scale = Math.max(width / rect.width, height / rect.height);
     setPan(clampPan(start.panX - dx * scale, start.panY - dy * scale, zoom));
   };
+  const svgRef = useRef<SVGSVGElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ distance: number; zoom: number } | null>(null);
+  const view = useRef({ zoom, pan });
+  useEffect(() => { view.current = { zoom, pan }; }, [zoom, pan]);
+
+  const zoomAt = (scale: number, clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return;
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const anchor = point.matrixTransform(matrix.inverse());
+    const previous = view.current;
+    const next = Math.max(1, Math.min(3, scale));
+    const oldX = (760 - 760 / previous.zoom) / 2 + previous.pan.x;
+    const oldY = (520 - 520 / previous.zoom) / 2 + previous.pan.y;
+    const ratio = previous.zoom / next;
+    const newX = anchor.x - (anchor.x - oldX) * ratio;
+    const newY = anchor.y - (anchor.y - oldY) * ratio;
+    const nextPan = clampPan(newX - (760 - 760 / next) / 2, newY - (520 - 520 / next) / 2, next);
+    view.current = { zoom: next, pan: nextPan };
+    setZoom(next);
+    setPan(nextPan);
+  };
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const wheel = (event: WheelEvent) => {
+      if ((view.current.zoom <= 1 && event.deltaY > 0) || (view.current.zoom >= 3 && event.deltaY < 0)) return;
+      event.preventDefault();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 300 : 1);
+      zoomAt(view.current.zoom * Math.exp(-Math.max(-120, Math.min(120, delta)) * .0025), event.clientX, event.clientY);
+    };
+    svg.addEventListener("wheel", wheel, { passive: false });
+    return () => svg.removeEventListener("wheel", wheel);
+    // The handler reads the latest view from the ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType !== "touch") { startDrag(event); return; }
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinch.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), zoom: view.current.zoom };
+      drag.current = null;
+    } else startDrag(event);
+  };
+  const pointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    if (event.pointerType === "touch" && pointers.current.has(event.pointerId)) {
+      pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.current.size === 2 && pinch.current) {
+        const [a, b] = [...pointers.current.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinch.current.distance > 0) zoomAt(pinch.current.zoom * distance / pinch.current.distance, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        return;
+      }
+    }
+    moveDrag(event);
+  };
+  const pointerEnd = (event: PointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(event.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+    if (!drag.current?.moved) drag.current = null;
+  };
   const locations = entries.map((entry) => {
     const coordinates = locatePlace(entry.place, entry.longitude, entry.latitude);
     return { entry, point: coordinates ? mapPoint(...coordinates) : null };
@@ -63,8 +131,8 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     <div className="life-map-layout">
       <div className="life-map" aria-label="中国生活轨迹地图">
         <div className="life-map-viewport">
-        <svg className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(520 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
-          onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={() => { if (!drag.current?.moved) drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+        <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(520 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
+          onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
           onClickCapture={(event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } }}>
           <defs>
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
