@@ -74,10 +74,6 @@ export default function Home() {
                 </span>
               </Link>
             ))}
-            <div>
-              <b>{profile?.location ?? "—"}</b>
-              <span>所在地</span>
-            </div>
           </div>
         </div>
         <OrbitPortrait />
