@@ -19,6 +19,9 @@ export const cityCoordinates: Record<string, [number, number]> = {
   南昌: [115.8582, 28.6829], 苏州: [120.5853, 31.2989], 敦煌: [94.662, 40.1421],
 };
 
+// Update this city when the author’s current location changes.
+export const currentCity = "银川";
+
 export const visitedCities = ["银川", "北京", "上海", "柳州", "桂林", "丽江", "香格里拉", "南昌", "兰州", "西安", "三亚", "迪庆藏族自治州", "合肥", "甘孜藏族自治州", "乌海", "南宁", "平凉", "天水"] as const;
 
 export function mapPoint(longitude: number, latitude: number): [number, number] {

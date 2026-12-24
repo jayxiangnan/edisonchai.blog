@@ -4175,3 +4175,12 @@ body:has(.reading-status) {
   .life-map-feed { min-height: 160px; }
   .life-map-feed-inner { position: static; max-height: 420px; }
 }
+
+/* The author's current city stays identifiable when another marker is selected. */
+.current-city-ring { fill: rgba(var(--accent-rgb), .12); stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 3 2; pointer-events: none; }
+.is-current-city .china-marker-dot { fill: var(--accent); stroke: var(--text); stroke-width: 2; }
+.is-current-city .city-marker-label { fill: var(--accent); font-weight: 750; }
+.china-map-caption .current-city-legend { width: 10px; height: 10px; border: 2px solid var(--accent); background: transparent; box-shadow: inset 0 0 0 1px var(--surface); }
+.china-map-caption span:nth-child(2) i { border: 0; background: var(--accent); }
+.china-map-caption span:nth-child(3) i { border: 1px solid var(--accent); background: transparent; }
+.life-current-badge { display: inline-block; margin: 2px 0 6px; padding: 3px 8px; border-radius: 20px; background: rgba(var(--accent-rgb), .12); color: var(--accent); font-size: 11px; }
