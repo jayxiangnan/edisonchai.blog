@@ -1,6 +1,7 @@
 export const cityCoordinates: Record<string, [number, number]> = {
   三亚: [109.5119, 18.2528], 迪庆藏族自治州: [99.7065, 27.8269],
   甘孜藏族自治州: [101.9625, 30.0507],
+  武威: [102.6380, 37.9283],
   乌海: [106.7956, 39.6539],
   平凉: [106.6652, 35.543], 天水: [105.7249, 34.5809],
   柳州: [109.4281, 24.3254], 桂林: [110.2902, 25.2736],
@@ -22,7 +23,7 @@ export const cityCoordinates: Record<string, [number, number]> = {
 // Update this city when the author’s current location changes.
 export const currentCity = "银川";
 
-export const visitedCities = ["银川", "北京", "上海", "柳州", "桂林", "丽江", "香格里拉", "南昌", "兰州", "西安", "三亚", "迪庆藏族自治州", "合肥", "甘孜藏族自治州", "乌海", "南宁", "平凉", "天水"] as const;
+export const visitedCities = ["银川", "北京", "上海", "柳州", "桂林", "丽江", "香格里拉", "南昌", "兰州", "西安", "三亚", "迪庆藏族自治州", "合肥", "甘孜藏族自治州", "乌海", "南宁", "平凉", "天水", "武威"] as const;
 
 export function mapPoint(longitude: number, latitude: number): [number, number] {
   return [28 + (longitude - 73) * 11.8, 28 + (54 - latitude) * 14];
