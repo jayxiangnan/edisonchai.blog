@@ -44,36 +44,38 @@ export default function Home() {
           {profile?.introduction.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
-          <div className="hero-actions">
-            {modules.map((module, index) => (
-              <Link
-                key={module.href}
-                className={index === 0 ? "btn btn-primary" : "btn btn-secondary"}
-                href={module.href}
-              >
-                {module.action}{" "}
-                {index === 0 && (
-                  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                )}
-              </Link>
-            ))}
-          </div>
-          <div className="hero-stats">
-            {modules.map((module) => (
-              <Link key={module.href} href={module.href}>
-                <b>{module.count}</b>
-                <span>
-                  {module.unit}
-                  {module.label}
-                </span>
-                <span>
-                  {totalViews(module.href.slice(1) as "blog" | "projects" | "news" | "reading")}{" "}
-                  次浏览
-                </span>
-              </Link>
-            ))}
+          <div className="hero-overview" aria-label="站点入口与内容统计">
+            <nav className="hero-actions" aria-label="内容入口">
+              {modules.map((module, index) => (
+                <Link
+                  key={module.href}
+                  className={index === 0 ? "btn btn-primary" : "btn btn-secondary"}
+                  href={module.href}
+                >
+                  {module.action}{" "}
+                  {index === 0 && (
+                    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  )}
+                </Link>
+              ))}
+            </nav>
+            <div className="hero-stats" aria-label="内容数量与浏览量">
+              {modules.map((module) => (
+                <Link key={module.href} href={module.href}>
+                  <b>{module.count}</b>
+                  <span>
+                    {module.unit}
+                    {module.label}
+                  </span>
+                  <span>
+                    {totalViews(module.href.slice(1) as "blog" | "projects" | "news" | "reading")}{" "}
+                    次浏览
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
         <OrbitPortrait />
