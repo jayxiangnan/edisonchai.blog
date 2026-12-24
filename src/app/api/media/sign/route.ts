@@ -3,6 +3,7 @@ import { isAuthenticated } from "@/lib/auth/session";
 import { detectType, MEDIA_LIMITS, type MediaAsset } from "@/lib/media/types";
 import { storage } from "@/lib/media";
 import { upsertAsset } from "@/lib/media/manifest";
+import { readJsonLimited } from "@/lib/http/read-json-limited";
 
 export const dynamic = "force-dynamic";
 
@@ -11,15 +12,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  let body: { name?: string; mime?: string; size?: number; alt?: string };
-  try {
-    body = await request.json();
-  } catch {
+  const parsedBody = await readJsonLimited(request, 4096);
+  if (!parsedBody.ok) {
+    return NextResponse.json(
+      { error: parsedBody.status === 413 ? "Request too large" : "Invalid JSON" },
+      { status: parsedBody.status },
+    );
+  }
+  if (
+    !parsedBody.value ||
+    typeof parsedBody.value !== "object" ||
+    Array.isArray(parsedBody.value)
+  ) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+  const body = parsedBody.value as {
+    name?: unknown;
+    mime?: unknown;
+    size?: unknown;
+    alt?: unknown;
+  };
 
   const { name, mime, size, alt } = body;
-  if (!name || !mime || typeof size !== "number") {
+  if (
+    typeof name !== "string" ||
+    name.trim().length === 0 ||
+    name.length > 255 ||
+    typeof mime !== "string" ||
+    typeof size !== "number" ||
+    !Number.isSafeInteger(size) ||
+    size <= 0 ||
+    (alt !== undefined && (typeof alt !== "string" || alt.length > 500))
+  ) {
     return NextResponse.json({ error: "name, mime and size are required" }, { status: 400 });
   }
 
@@ -36,7 +60,7 @@ export async function POST(request: NextRequest) {
     type,
     mime,
     size,
-    alt: alt ?? "",
+    alt: typeof alt === "string" ? alt : "",
     createdAt: new Date().toISOString(),
   };
   upsertAsset(asset);
