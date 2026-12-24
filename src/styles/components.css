@@ -4144,3 +4144,11 @@ body:has(.reading-status) {
 .china-map-selected strong,.life-map-event.is-selected h3 { color: var(--accent); }
 .life-map-event h3 button { color: inherit; text-align: left; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .life-map-event h3 button:hover,.life-map-event h3 button:focus-visible { color: var(--accent); }
+
+.city-marker-label { fill: var(--text); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.city-marker.is-selected .city-marker-dot { fill: var(--text); stroke: var(--accent); stroke-width: 2; }
+.visited-city-list { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.visited-city-list h3 { margin: 0 0 10px; color: var(--text); font-size: 15px; }
+.visited-city-list > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.visited-city-list button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 18px; background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; }
+.visited-city-list button:hover,.visited-city-list button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
