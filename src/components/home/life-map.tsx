@@ -28,9 +28,11 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           </g>
           {visitedCities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);
+            const westLabel = ["丽江", "香格里拉", "迪庆藏族自治州", "兰州", "甘孜藏族自治州"].includes(city);
+            const labelY = city === "迪庆藏族自治州" ? 28 : city === "香格里拉" ? -10 : city === "甘孜藏族自治州" ? -10 : city === "兰州" ? -8 : 14;
             return <g key={city} className={`china-marker city-marker${selectedCity === city ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city} aria-pressed={selectedCity === city} onClick={() => { setSelectedCity(city); setSelected(null); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedCity(city); setSelected(null); } }}>
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
-              <text className="city-marker-label" x={city === "丽江" || city === "香格里拉" || city === "兰州" ? -9 : 9} y={city === "香格里拉" || city === "兰州" ? -8 : 14} textAnchor={city === "丽江" || city === "香格里拉" || city === "兰州" ? "end" : "start"}>{city}</text>
+              <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
             </g>;
           })}
           {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selected === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selected === entry.id} onClick={() => setSelected(entry.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(entry.id); } }}>
