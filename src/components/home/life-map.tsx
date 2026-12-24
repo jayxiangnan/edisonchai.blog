@@ -16,11 +16,6 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     x: Math.max(-(760 - 760 / scale) / 2, Math.min((760 - 760 / scale) / 2, x)),
     y: Math.max(-(520 - 520 / scale) / 2, Math.min((520 - 520 / scale) / 2, y)),
   });
-  const changeZoom = (step: number) => {
-    const next = Math.max(1, Math.min(3, Math.round((zoom + step) * 10) / 10));
-    setZoom(next);
-    setPan((value) => clampPan(value.x, value.y, next));
-  };
   const startDrag = (event: PointerEvent<SVGSVGElement>) => {
     drag.current = null;
     if (zoom <= 1 || event.button !== 0) return;
@@ -160,12 +155,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             <title>{entry.place} · {entry.title}</title>
           </g>)}
         </svg>
-        <div className="life-map-controls" aria-label="地图缩放控制">
-          <button type="button" aria-label="放大地图" disabled={zoom >= 3} onClick={() => changeZoom(.5)}>+</button>
-          <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label="缩小地图" disabled={zoom <= 1} onClick={() => changeZoom(-.5)}>−</button>
-          <button type="button" className="life-map-reset" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>重置</button>
-        </div>
+
         </div>
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{visitedCities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
