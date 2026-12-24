@@ -1,12 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import chinaMap from "@/data/china-map.json";
 import { cityCoordinates, currentCity, locatePlace, mapPoint, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
 
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; panX: number; panY: number; moved: boolean } | null>(null);
+  const width = 760 / zoom;
+  const height = 520 / zoom;
+  const clampPan = (x: number, y: number, scale: number) => ({
+    x: Math.max(-(760 - 760 / scale) / 2, Math.min((760 - 760 / scale) / 2, x)),
+    y: Math.max(-(520 - 520 / scale) / 2, Math.min((520 - 520 / scale) / 2, y)),
+  });
+  const changeZoom = (step: number) => {
+    const next = Math.max(1, Math.min(3, Math.round((zoom + step) * 10) / 10));
+    setZoom(next);
+    setPan((value) => clampPan(value.x, value.y, next));
+  };
+  const startDrag = (event: PointerEvent<SVGSVGElement>) => {
+    drag.current = null;
+    if (zoom <= 1 || event.button !== 0) return;
+    drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y, moved: false };
+  };
+  const moveDrag = (event: PointerEvent<SVGSVGElement>) => {
+    const start = drag.current;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!start.moved && Math.hypot(dx, dy) < 5) return;
+    start.moved = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const rect = event.currentTarget.getBoundingClientRect();
+    const scale = Math.max(width / rect.width, height / rect.height);
+    setPan(clampPan(start.panX - dx * scale, start.panY - dy * scale, zoom));
+  };
   const locations = entries.map((entry) => {
     const coordinates = locatePlace(entry.place, entry.longitude, entry.latitude);
     return { entry, point: coordinates ? mapPoint(...coordinates) : null };
@@ -31,7 +62,10 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   return (
     <div className="life-map-layout">
       <div className="life-map" aria-label="中国生活轨迹地图">
-        <svg className="china-map-art" viewBox="0 0 760 520" role="group" aria-label="中国省级地图与事件地点">
+        <div className="life-map-viewport">
+        <svg className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(520 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
+          onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={() => { if (!drag.current?.moved) drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
+          onClickCapture={(event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } }}>
           <defs>
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
           </defs>
@@ -58,6 +92,13 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             <title>{entry.place} · {entry.title}</title>
           </g>)}
         </svg>
+        <div className="life-map-controls" aria-label="地图缩放控制">
+          <button type="button" aria-label="放大地图" disabled={zoom >= 3} onClick={() => changeZoom(.5)}>+</button>
+          <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+          <button type="button" aria-label="缩小地图" disabled={zoom <= 1} onClick={() => changeZoom(-.5)}>−</button>
+          <button type="button" className="life-map-reset" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}>重置</button>
+        </div>
+        </div>
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{visitedCities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
