@@ -4122,3 +4122,25 @@ body:has(.reading-status) {
   .life-entry > time { font-size: 10px; }
   .life-form-grid { grid-template-columns: 1fr; }
 }
+
+/* China map and linked life events */
+.life-map { display: flex; flex-direction: column; justify-content: center; min-height: 350px; background: radial-gradient(ellipse at 45% 44%, rgba(var(--accent-rgb), .09), transparent 68%), var(--surface); }
+.life-map::after { display: none; }
+.china-map-art { display: block; width: 100%; height: auto; max-height: 520px; color: var(--text-2); }
+.china-provinces path { fill: color-mix(in srgb, var(--accent) 13%, var(--surface-2)); stroke: color-mix(in srgb, var(--accent) 38%, var(--line)); stroke-width: 1; stroke-linejoin: round; }
+.china-base { fill: var(--accent); pointer-events: none; }
+.china-base-halo { fill: var(--accent); opacity: .2; }
+.china-base text { fill: var(--text); font-size: 13px; font-weight: 650; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.china-marker { cursor: pointer; outline: none; }
+.china-marker-hit { fill: var(--accent); opacity: .16; }
+.china-marker-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.china-marker:hover .china-marker-hit,.china-marker:focus-visible .china-marker-hit,.china-marker.is-selected .china-marker-hit { opacity: .55; }
+.china-map-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 9px 16px 13px; color: var(--text-2); font-size: 11px; }
+.china-map-caption span { display: inline-flex; align-items: center; gap: 6px; }
+.china-map-caption i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.china-map-caption span:nth-child(2) i { border: 1px solid var(--accent); background: transparent; }
+.china-map-caption small { margin-left: auto; color: var(--muted); }
+.china-map-selected { display: flex; gap: 8px; padding: 0 16px 12px; font-size: 12px; color: var(--text-2); }
+.china-map-selected strong,.life-map-event.is-selected h3 { color: var(--accent); }
+.life-map-event h3 button { color: inherit; text-align: left; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.life-map-event h3 button:hover,.life-map-event h3 button:focus-visible { color: var(--accent); }

@@ -98,11 +98,6 @@ export default function Home() {
         )}
       </section>
 
-      <section className="section life-home" id="life-map">
-        <SectionHeading index="05 / LIFE MAP" title="走过的地方，发生的故事" />
-        <LifeMap entries={lifeTracks} />
-      </section>
-
       <section className="section">
         <SectionHeading
           index="04 / 项目"
@@ -122,6 +117,11 @@ export default function Home() {
             description="一些正在做的事还没整理好，很快会把它们放到这里。"
           />
         )}
+      </section>
+
+      <section className="section life-home" id="life-map">
+        <SectionHeading index="05 / 生活轨迹" title="走过的地方，发生的故事" />
+        <LifeMap entries={lifeTracks} />
       </section>
     </>
   );
