@@ -4184,3 +4184,12 @@ body:has(.reading-status) {
 .china-map-caption span:nth-child(2) i { border: 0; background: var(--accent); }
 .china-map-caption span:nth-child(3) i { border: 1px solid var(--accent); background: transparent; }
 .life-current-badge { display: inline-block; margin: 2px 0 6px; padding: 3px 8px; border-radius: 20px; background: rgba(var(--accent-rgb), .12); color: var(--accent); font-size: 11px; }
+
+/* Amber distinguishes the current location from the teal visit markers. */
+.life-map { --current-city: #ffb547; --current-city-ink: #613000; }
+[data-theme="light"] .life-map { --current-city: #a74500; --current-city-ink: #fff2dc; }
+.current-city-ring { fill: color-mix(in srgb, var(--current-city) 18%, transparent); stroke: var(--current-city); stroke-width: 2.5; stroke-dasharray: none; }
+.is-current-city .china-marker-dot,.city-marker.is-current-city.is-selected .china-marker-dot { fill: var(--current-city); stroke: var(--current-city-ink); stroke-width: 2; }
+.is-current-city .city-marker-label { fill: var(--current-city); }
+.china-map-caption .current-city-legend { border-color: var(--current-city); background: color-mix(in srgb, var(--current-city) 20%, transparent); }
+.life-current-badge { color: var(--current-city); background: color-mix(in srgb, var(--current-city) 13%, transparent); }
