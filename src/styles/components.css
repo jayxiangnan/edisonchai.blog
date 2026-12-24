@@ -4193,3 +4193,19 @@ body:has(.reading-status) {
 .is-current-city .city-marker-label { fill: var(--current-city); }
 .china-map-caption .current-city-legend { border-color: var(--current-city); background: color-mix(in srgb, var(--current-city) 20%, transparent); }
 .life-current-badge { color: var(--current-city); background: color-mix(in srgb, var(--current-city) 13%, transparent); }
+
+/* Radiating beacon for the current location. */
+.current-city-beacon { pointer-events: none; }
+.current-city-beacon .current-city-ring { fill: color-mix(in srgb, var(--current-city) 22%, transparent); stroke-width: 2; }
+.current-city-wave { fill: none; stroke: var(--current-city); stroke-width: 1.7; transform-box: fill-box; transform-origin: center; animation: city-beacon-wave 2.6s ease-out infinite; }
+.current-city-wave.wave-two { animation-delay: -1.3s; }
+.current-city-ray { stroke: var(--current-city); stroke-width: 1.8; stroke-linecap: round; opacity: .8; }
+.is-current-city .china-marker-dot { filter: drop-shadow(0 0 4px var(--current-city)); }
+@keyframes city-beacon-wave {
+  0% { transform: scale(.55); opacity: .9; }
+  75%, 100% { transform: scale(1.8); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-city-wave { animation: none; opacity: .45; }
+  .current-city-wave.wave-two { display: none; }
+}

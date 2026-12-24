@@ -44,7 +44,14 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             const westLabel = ["丽江", "香格里拉", "迪庆藏族自治州", "兰州", "甘孜藏族自治州"].includes(city);
             const labelY = city === "迪庆藏族自治州" ? 28 : city === "香格里拉" ? -10 : city === "甘孜藏族自治州" ? -10 : city === "兰州" ? -8 : 14;
             return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
-              {city === currentCity && <circle className="current-city-ring" r="15" aria-hidden="true" />}
+              {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
+                <circle className="current-city-wave wave-one" r="18" />
+                <circle className="current-city-wave wave-two" r="18" />
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) =>
+                  <path key={angle} className="current-city-ray" d="M 0 -11 L 0 -23" transform={`rotate(${angle})`} />
+                )}
+                <circle className="current-city-ring" r="13" />
+              </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
               <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
             </g>;
