@@ -6,14 +6,27 @@ import { cityCoordinates, locatePlace, mapPoint, visitedCities } from "@/lib/lif
 import type { LifeTrack } from "@/lib/life-track";
 
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
-  const [selected, setSelected] = useState<string | null>(null);
+
   const locations = entries.map((entry) => {
     const coordinates = locatePlace(entry.place, entry.longitude, entry.latitude);
     return { entry, point: coordinates ? mapPoint(...coordinates) : null };
   });
   const mapped = locations.filter((item) => item.point !== null);
-  const current = locations.find((item) => item.entry.id === selected);
   const [selectedCity, setSelectedCity] = useState("银川");
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const current = locations.find(({ entry }) => entry.id === selectedEvent);
+  const selectedPlace = current?.entry.place || selectedCity;
+  const events = locations.filter(({ entry, point }) => {
+    if (selectedEvent) return entry.id === selectedEvent || (current?.point && point && point[0] === current.point[0] && point[1] === current.point[1]);
+    if (entry.place.includes(selectedCity)) return true;
+    if (!point || !visitedCities.includes(selectedCity as typeof visitedCities[number])) return false;
+    const coordinates = cityCoordinates[selectedCity];
+    const located = locatePlace(entry.place, entry.longitude, entry.latitude);
+    return !!located && located[0] === coordinates[0] && located[1] === coordinates[1] &&
+      !visitedCities.some((city) => city !== selectedCity && entry.place.includes(city));
+  }).sort((a, b) => b.entry.date.localeCompare(a.entry.date));
+  const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); };
+  const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); };
 
   return (
     <div className="life-map-layout">
@@ -30,29 +43,42 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             const point = mapPoint(...cityCoordinates[city]);
             const westLabel = ["丽江", "香格里拉", "迪庆藏族自治州", "兰州", "甘孜藏族自治州"].includes(city);
             const labelY = city === "迪庆藏族自治州" ? 28 : city === "香格里拉" ? -10 : city === "甘孜藏族自治州" ? -10 : city === "兰州" ? -8 : 14;
-            return <g key={city} className={`china-marker city-marker${selectedCity === city ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city} aria-pressed={selectedCity === city} onClick={() => { setSelectedCity(city); setSelected(null); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedCity(city); setSelected(null); } }}>
+            return <g key={city} className={`china-marker city-marker${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
               <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
             </g>;
           })}
-          {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selected === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selected === entry.id} onClick={() => setSelected(entry.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(entry.id); } }}>
+          {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
             <title>{entry.place} · {entry.title}</title>
           </g>)}
         </svg>
         <div className="china-map-caption"><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{visitedCities.length} 座城市 · {mapped.length} 条事件</small></div>
-        <div className="china-map-selected" role="status"><strong>{current?.point ? current.entry.place : selectedCity}</strong><span>{current?.point ? current.entry.title : "已到访"}</span></div>
+        <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
-      <div className="life-map-feed">
-        <div className="visited-city-list"><h3>到访城市</h3><div>{visitedCities.map((city) => <button type="button" key={city} aria-pressed={selectedCity === city && !selected} onClick={() => { setSelectedCity(city); setSelected(null); }}>{city}</button>)}</div></div>
-        {locations.length ? locations.map(({ entry, point }) => <article className={`life-map-event${selected === entry.id ? " is-selected" : ""}`} key={entry.id}>
-          <time dateTime={entry.date}>{entry.date}</time>
-          <div><span className="life-map-event-place">{entry.place || "地点待补充"} · {entry.category}</span>
-            <h3>{point ? <button type="button" onClick={() => setSelected(entry.id)} aria-pressed={selected === entry.id}>{entry.title}</button> : entry.title}</h3>
-            <p>{entry.summary}</p>
-          </div>
-        </article>) : <div className="life-map-empty"><span className="life-map-empty-mark">YINCHUAN<br/>38°29′N · 106°14′E</span><h3>从银川开始，记录走过的地方</h3><p>添加生活事件后，地点会显示在中国地图上。常见城市自动定位，也可填写具体坐标。</p></div>}
-      </div>
+      <aside className="life-map-feed" aria-label="所选地点的生活时间线">
+        <div className="life-map-feed-inner">
+          <header className="life-map-feed-header" aria-live="polite">
+            <span className="life-map-feed-eyebrow">LIFE TIMELINE</span>
+            <h3>{selectedPlace}</h3>
+            <p>{events.length ? `共 ${events.length} 条生活事件` : "已到访 · 暂无事件记录"}</p>
+          </header>
+          {events.length ? <ol className="life-map-timeline">
+            {events.map(({ entry }) => <li key={entry.id} className="life-map-timeline-item">
+              <span className="life-map-timeline-dot" aria-hidden="true" />
+              <time dateTime={entry.date}>{entry.date}</time>
+              <span className="life-map-event-place">{entry.category} · {entry.place}</span>
+              <h4>{entry.title}</h4>
+              <p>{entry.summary}</p>
+              {entry.detail && <details><summary>查看详情</summary><p className="life-map-detail">{entry.detail}</p></details>}
+            </li>)}
+          </ol> : <div className="life-map-timeline-empty">
+            <span className="life-map-timeline-dot" aria-hidden="true" />
+            <h4>故事等待记录</h4>
+            <p>在后台添加该地点的生活事件和日期后，时间线会显示在这里。</p>
+          </div>}
+        </div>
+      </aside>
     </div>
   );
 }

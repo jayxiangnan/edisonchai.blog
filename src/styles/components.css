@@ -4152,3 +4152,26 @@ body:has(.reading-status) {
 .visited-city-list > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .visited-city-list button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 18px; background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer; }
 .visited-city-list button:hover,.visited-city-list button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+/* Keep the map and its contextual timeline aligned on desktop. */
+.life-map-layout { align-items: stretch; }
+.life-map-feed { position: relative; display: block; min-width: 0; min-height: 0; max-height: none; overflow: hidden; padding: 0; }
+.life-map-feed-inner { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; padding: clamp(18px, 2vw, 32px); scrollbar-width: thin; }
+.life-map-feed-header { padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.life-map-feed-eyebrow { font: 11px var(--font-mono); letter-spacing: .12em; color: var(--accent); }
+.life-map-feed-header h3 { margin: 8px 0 3px; font-size: clamp(22px, 2vw, 30px); color: var(--text); }
+.life-map-feed-header p,.life-map-timeline-item p,.life-map-timeline-empty p { margin: 0; color: var(--text-2); line-height: 1.7; font-size: 13px; overflow-wrap: anywhere; }
+.life-map-timeline { list-style: none; margin: 20px 0 0; padding: 0 0 0 20px; }
+.life-map-timeline-item,.life-map-timeline-empty { position: relative; border-left: 1px solid var(--line-2); padding: 0 0 24px 20px; }
+.life-map-timeline-item:last-child { padding-bottom: 4px; }
+.life-map-timeline-dot { position: absolute; top: 5px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
+.life-map-timeline-item time { display: block; margin-bottom: 5px; color: var(--muted); font: 12px var(--font-mono); }
+.life-map-timeline-item h4,.life-map-timeline-empty h4 { color: var(--text); margin: 6px 0; font-size: 16px; }
+.life-map-timeline-item details { margin-top: 8px; color: var(--accent); font-size: 13px; }
+.life-map-timeline-item summary { cursor: pointer; }
+.life-map-detail { white-space: pre-wrap; margin-top: 8px !important; }
+.life-map-timeline-empty { margin: 22px 0 0 20px; }
+@media (max-width: 760px) {
+  .life-map-feed { min-height: 160px; }
+  .life-map-feed-inner { position: static; max-height: 420px; }
+}
