@@ -11,6 +11,7 @@ const links = [
   { href: "/blog", label: "文章" },
   { href: "/reading", label: "阅读" },
   { href: "/projects", label: "项目" },
+  { href: "/life", label: "足迹" },
   { href: "/about", label: "关于" },
 ];
 

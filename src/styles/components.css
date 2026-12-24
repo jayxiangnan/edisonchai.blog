@@ -4070,3 +4070,32 @@ body:has(.reading-status) {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
+/* 生活轨迹 */
+.life-page { max-width: 920px; margin-inline: auto; }
+.life-intro { margin: -5px 0 30px; color: var(--text-2); font-size: 15px; }
+.life-timeline { position: relative; display: grid; gap: 0; }
+.life-timeline::before { position: absolute; top: 8px; bottom: 12px; left: 75px; width: 1px; background: var(--line); content: ""; }
+.life-entry { position: relative; display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 36px; padding: 0 0 30px; }
+.life-entry::before { position: absolute; top: 7px; left: 70px; width: 11px; height: 11px; border: 2px solid var(--accent); border-radius: 50%; background: var(--bg); content: ""; box-shadow: 0 0 10px var(--glow); }
+.life-entry > time { padding-top: 3px; color: var(--muted); font-family: var(--font-mono); font-size: 11px; }
+.life-entry-body { padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+.life-entry-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--accent); font-size: 11px; }
+.life-entry-meta span + span::before { content: "·"; margin-right: 8px; color: var(--muted); }
+.life-entry h2 { margin: 7px 0; font-size: 19px; font-weight: 580; }
+.life-entry p { margin: 0; color: var(--text-2); line-height: 1.8; white-space: pre-wrap; }
+.life-entry details { margin-top: 12px; color: var(--text-2); }
+.life-entry summary { color: var(--accent); cursor: pointer; font-size: 12px; }
+.life-entry details p { margin-top: 9px; }
+.life-admin { display: grid; gap: 18px; }
+.life-admin h2 { margin: 0 0 4px; font-size: 16px; }
+.life-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.life-admin-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.life-admin-row p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+@media (max-width: 620px) {
+  .life-timeline::before { left: 5px; }
+  .life-entry { grid-template-columns: 1fr; gap: 8px; padding-left: 24px; }
+  .life-entry::before { left: 0; }
+  .life-entry > time { font-size: 10px; }
+  .life-form-grid { grid-template-columns: 1fr; }
+}

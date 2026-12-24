@@ -49,6 +49,7 @@ export default async function AdminHome({
           <Link href="/admin/media" className="btn btn-secondary btn-sm">媒体库</Link>
           <Link href="/admin/comments" className="btn btn-secondary btn-sm">评论管理</Link>
           <Link href="/admin/profile" className="btn btn-secondary btn-sm">站点资料</Link>
+          <Link href="/admin/life" className="btn btn-secondary btn-sm">生活轨迹</Link>
           <LogoutButton />
         </div>
       </div>

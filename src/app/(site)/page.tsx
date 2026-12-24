@@ -5,6 +5,7 @@ import { projectRepository } from "@/lib/project-repository";
 import { newsItems } from "@/lib/news";
 import { readingRepository } from "@/lib/reading/repository";
 import { totalViews } from "@/lib/page-views";
+import { lifeTrackRepository } from "@/lib/life-track";
 
 export const dynamic = "force-dynamic";
 import { OrbitPortrait } from "@/components/home/orbit-portrait";
@@ -19,6 +20,7 @@ export default function Home() {
   const all = articles();
   const featured = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3);
   const projectCount = projectRepository.all().length;
+  const lifeTrackCount = lifeTrackRepository.published().length;
   const modules = [
     { label: "文章", href: "/blog", count: all.length, unit: "篇" },
     { label: "项目", href: "/projects", count: projectCount, unit: "个" },
@@ -66,7 +68,7 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <SectionHeading index="02 / 活动" title="过去一年的轨迹" />
+        <SectionHeading index="02 / 活动" title="过去一年的轨迹" action={<Link className="text-link" href="/life">生活足迹 · {lifeTrackCount} 条 →</Link>} />
         <ActivityPanel articleCount={all.length} />
       </section>
 
