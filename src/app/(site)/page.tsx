@@ -14,13 +14,14 @@ import { ProjectShowcase } from "@/components/home/project-showcase";
 import { ActivityPanel } from "@/components/contributions/activity-panel";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SectionEmpty } from "@/components/ui/section-empty";
+import { LifeMap } from "@/components/home/life-map";
 
 export default function Home() {
   const profile = getProfile();
   const all = articles();
   const featured = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3);
   const projectCount = projectRepository.all().length;
-  const lifeTrackCount = lifeTrackRepository.published().length;
+  const lifeTracks = lifeTrackRepository.published();
   const modules = [
     { label: "文章", href: "/blog", count: all.length, unit: "篇" },
     { label: "项目", href: "/projects", count: projectCount, unit: "个" },
@@ -68,7 +69,7 @@ export default function Home() {
       </section>
 
       <section className="section">
-        <SectionHeading index="02 / 活动" title="过去一年的轨迹" action={<Link className="text-link" href="/life">生活足迹 · {lifeTrackCount} 条 →</Link>} />
+        <SectionHeading index="02 / 活动" title="过去一年的轨迹" />
         <ActivityPanel articleCount={all.length} />
       </section>
 
@@ -95,6 +96,11 @@ export default function Home() {
             description="第一篇文章正在路上。等我把想法整理清楚，它会先出现在这里。"
           />
         )}
+      </section>
+
+      <section className="section life-home" id="life-map">
+        <SectionHeading index="05 / LIFE MAP" title="走过的地方，发生的故事" />
+        <LifeMap entries={lifeTracks} />
       </section>
 
       <section className="section">

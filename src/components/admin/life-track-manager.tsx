@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { LifeTrack } from "@/lib/life-track";
 
-const blank: LifeTrack = { id: "", date: new Date().toISOString().slice(0, 10), title: "", place: "", category: "生活", summary: "", detail: "", published: true };
+const blank: LifeTrack = { id: "", date: new Date().toISOString().slice(0, 10), title: "", place: "", latitude: null, longitude: null, category: "生活", summary: "", detail: "", published: true };
 
 export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
   const router = useRouter();
@@ -32,6 +32,7 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
       <div className="life-form-grid">
         <div className="field"><label htmlFor="track-date">日期</label><input id="track-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
         <div className="field"><label htmlFor="track-place">地点</label><input id="track-place" value={form.place} placeholder="例如 银川·阅海公园" onChange={(e) => setForm({ ...form, place: e.target.value })} /></div>
+        <div className="field"><label htmlFor="track-coordinates">地图坐标（纬度, 经度）</label><input id="track-coordinates" inputMode="decimal" placeholder="38.4872, 106.2309" value={form.latitude == null ? "" : `${form.latitude}, ${form.longitude ?? ""}`} onChange={(e) => { const [lat, lon] = e.target.value.split(",").map((part) => part.trim()); setForm({ ...form, latitude: lat && Number.isFinite(Number(lat)) ? Number(lat) : null, longitude: lon && Number.isFinite(Number(lon)) ? Number(lon) : null }); }} /></div>
         <div className="field"><label htmlFor="track-category">分类</label><select id="track-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LifeTrack["category"] })}>{["生活", "旅行", "工作", "学习", "纪念"].map((item) => <option key={item}>{item}</option>)}</select></div>
         <div className="field"><label htmlFor="track-title">事件标题</label><input id="track-title" required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
       </div>
