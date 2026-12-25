@@ -8,6 +8,8 @@ import type { LifeTrack } from "@/lib/life-track";
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
   const [zoom, setZoom] = useState(1);
+  const [worldView, setWorldView] = useState(false);
+  const mapContainer = useRef<HTMLDivElement>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number; moved: boolean } | null>(null);
   const width = 760 / zoom;
@@ -131,7 +133,14 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
   return (
     <div className="life-map-layout world-map-layout" onPointerLeave={() => setPreview(false)} onKeyDown={(event) => { if (event.key === "Escape") setPreview(false); }}>
-      <div className="life-map" aria-label="世界生活轨迹地图">
+      <div ref={mapContainer} className="life-map" aria-label="世界生活轨迹地图">
+        <div className="map-view-controls">
+          <span>{worldView ? "世界地图" : "中国地图"}</span>
+          <div><button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void mapContainer.current?.requestFullscreen?.(); }}>全屏</button><button type="button" aria-pressed={!worldView} onClick={() => { setWorldView(false); setZoom(1); setPan({x: 0, y: 0}); }}>所在国</button>
+          <button type="button" aria-pressed={worldView} onClick={() => { setWorldView(true); setZoom(1); setPan({x: 0, y: 0}); }}>世界</button>
+          <button type="button" aria-label="放大地图" onClick={() => setZoom(z => Math.min(3, z * 1.4))}>＋</button>
+          <button type="button" aria-label="缩小地图" onClick={() => { setZoom(z => Math.max(1, z / 1.4)); setPan({x: 0, y: 0}); }}>−</button></div>
+        </div>
         <div className="life-map-viewport">
         <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(400 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="世界地图与事件地点"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
@@ -140,6 +149,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
           </defs>
           <rect width="760" height="400" fill="url(#china-map-grid)" />
+          <g transform={worldView ? undefined : "translate(-680 -280) scale(3)"}>
           <g className="china-provinces" aria-hidden="true">
             {worldLand.map(({name, path}) => <path key={name} d={path} fillRule="evenodd" />)}
           </g>
@@ -154,13 +164,14 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
                 <circle className="current-city-ring" r="13" />
               </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
-              {(zoom >= 2 || city === selectedCity || city === currentCity) && <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>}
+              {(!worldView || zoom >= 2 || city === selectedCity || city === currentCity) && <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>}
             </g>;
           })}
           {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onPointerEnter={(event) => { if (event.pointerType === "mouse") { positionPreview(event.currentTarget); selectEvent(entry); setPreview(true); } }} onFocus={() => { selectEvent(entry); setPreview(true); }} onClick={() => { selectEvent(entry); setPreview(true); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
             <title>{entry.place} · {entry.title}</title>
           </g>)}
+          </g>
         </svg>
 
         </div>
