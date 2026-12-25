@@ -4229,3 +4229,14 @@ body:has(.reading-status) {
   .life-map-feed { min-height: 150px; }
   .life-map-feed-inner { position: static; max-height: 380px; }
 }
+
+.world-map-layout { position: relative; display: block; }
+.world-map-layout .life-map { width: 100%; }
+.world-map-layout .china-provinces path { stroke: color-mix(in srgb, var(--accent) 65%, var(--text-2)); stroke-width: .65; vector-effect: non-scaling-stroke; }
+.world-map-preview { position: absolute; z-index: 5; right: 16px; top: 16px; width: min(320px, calc(100% - 32px)); max-height: calc(100% - 32px); min-height: 0; box-shadow: 0 12px 36px #0005; background: var(--surface-2); }
+.world-map-preview .life-map-feed-inner { position: static; max-height: 380px; overflow: auto; }
+.map-preview-close { position: absolute; right: 12px; top: 10px; border: 0; background: transparent; color: var(--text-2); font-size: 22px; cursor: pointer; }
+.world-map-preview { right: auto; top: auto; }
+@media (max-width: 500px) {
+  .world-map-preview { left: 8px !important; top: auto !important; bottom: 8px; width: calc(100% - 16px); }
+}

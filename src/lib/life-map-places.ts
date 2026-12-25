@@ -26,7 +26,7 @@ export const currentCity = "银川";
 export const visitedCities = ["银川", "北京", "上海", "柳州", "桂林", "丽江", "香格里拉", "南昌", "兰州", "西安", "三亚", "迪庆藏族自治州", "合肥", "甘孜藏族自治州", "乌海", "南宁", "平凉", "天水", "武威"] as const;
 
 export function mapPoint(longitude: number, latitude: number): [number, number] {
-  return [10 + (longitude + 180) / 360 * 740, 10 + (85 - latitude) / 145 * 380];
+  return [10 + ((longitude + 75 + 360) % 360) / 360 * 740, 10 + (85 - latitude) / 145 * 380];
 }
 
 export function locatePlace(place: string, longitude?: number | null, latitude?: number | null): [number, number] | null {
