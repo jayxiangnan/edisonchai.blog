@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getProfile } from "@/lib/database/profile";
 import { articles } from "@/lib/content";
-import { projectRepository } from "@/lib/project-repository";
+import { publicProjects } from "@/lib/project-catalog";
 import { newsItems } from "@/lib/news";
 import { readingRepository } from "@/lib/reading/repository";
 import { totalViews } from "@/lib/page-views";
@@ -20,7 +20,8 @@ export default function Home() {
   const profile = getProfile();
   const all = articles();
   const featured = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3);
-  const projectCount = projectRepository.all().length;
+  const projects = publicProjects();
+  const projectCount = projects.length;
   const lifeTracks = lifeTrackRepository.published();
   const modules = [
     { label: "文章", href: "/blog", count: all.length, unit: "篇" },
@@ -109,7 +110,7 @@ export default function Home() {
           }
         />
         {projectCount ? (
-          <ProjectShowcase />
+          <ProjectShowcase projects={projects} />
         ) : (
           <SectionEmpty
             eyebrow="WORK / IDLE"

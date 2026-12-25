@@ -2,13 +2,13 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProjectShowcase } from "@/components/home/project-showcase";
-import { projectRepository } from "@/lib/project-repository";
+import { publicProjects } from "@/lib/project-catalog";
 import { EmptyState } from "@/components/ui/empty-state";
 
 export const metadata: Metadata = { title: "项目", description: "产品、开源、实验与写作项目" };
 
 export default function Projects() {
-  const projects = projectRepository.all();
+  const projects = publicProjects();
 
   return (
     <>
@@ -22,13 +22,8 @@ export default function Projects() {
           产品、开源、实验与写作的持续记录{projects.length ? `，共 ${projects.length} 个。` : "。"}
         </p>
       </header>
-      <Link href="/projects/memes" className="meme-project-entry">
-        <span className="eyebrow"><i aria-hidden="true" /> PROJECT LAB</span>
-        <strong>表情包工坊 →</strong>
-        <span>搜索经典台词，选择模板并生成表情包</span>
-      </Link>
       {projects.length ? (
-        <ProjectShowcase />
+        <ProjectShowcase projects={projects} />
       ) : (
         <div className="empty-inline">
           <EmptyState

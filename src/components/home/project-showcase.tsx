@@ -1,17 +1,16 @@
 import { RouteButton } from "@/components/ui/route-button";
-import { projectRepository } from "@/lib/project-repository";
+import type { PublicProject } from "@/lib/project-catalog";
 import { viewCounts } from "@/lib/page-views";
 import { ViewCount } from "@/components/ui/view-count";
 
-export async function ProjectShowcase() {
-  const projects = projectRepository.all();
+export function ProjectShowcase({ projects }: { projects: PublicProject[] }) {
   const views = viewCounts("projects");
   return (
     <div className="project-grid">
       {projects.map((project, i) => (
         <RouteButton
           className="project-card"
-          href={`/projects/${encodeURIComponent(project.slug)}`}
+          href={project.href}
           key={project.slug}
           id={project.slug}
         >
