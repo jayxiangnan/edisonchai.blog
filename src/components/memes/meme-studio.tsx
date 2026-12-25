@@ -68,6 +68,7 @@ export function MemeStudio() {
   }, [selected, caption]);
 
   function selectTemplate(template: MemeTemplate, text = template.caption) {
+    if (selected.id === template.id && caption === text) return;
     setReady(false);
     setError("");
     setSelected(template);
