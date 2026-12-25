@@ -19,7 +19,7 @@ function placeLabels(points: { city: string; x: number; y: number }[]) {
       const left = point.x + label.x - (label.anchor === "end" ? w : 0);
       const top = point.y + label.y - 13;
       const box = { left, right: left + w, top, bottom: top + 17 };
-      if (box.left < 0 || box.right > 760 || box.top < 0 || box.bottom > 520 ||
+      if (box.left < 0 || box.right > 760 || box.top < 0 || box.bottom > 752 ||
         boxes.some(b => box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top) ||
         points.some(p => p.city !== point.city && p.x > box.left - 5 && p.x < box.right + 5 && p.y > box.top - 5 && p.y < box.bottom + 5)) continue;
       boxes.push(box);
@@ -36,10 +36,10 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number; moved: boolean } | null>(null);
   const width = 760 / zoom;
-  const height = 520 / zoom;
+  const height = 760 / zoom;
   const clampPan = (x: number, y: number, scale: number) => ({
     x: Math.max(-(760 - 760 / scale) / 2, Math.min((760 - 760 / scale) / 2, x)),
-    y: Math.max(-(520 - 520 / scale) / 2, Math.min((520 - 520 / scale) / 2, y)),
+    y: Math.max(-(760 - 760 / scale) / 2, Math.min((760 - 760 / scale) / 2, y)),
   });
   const startDrag = (event: PointerEvent<SVGSVGElement>) => {
     drag.current = null;
@@ -75,11 +75,11 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     const previous = view.current;
     const next = Math.max(1, Math.min(3, scale));
     const oldX = (760 - 760 / previous.zoom) / 2 + previous.pan.x;
-    const oldY = (520 - 520 / previous.zoom) / 2 + previous.pan.y;
+    const oldY = (760 - 760 / previous.zoom) / 2 + previous.pan.y;
     const ratio = previous.zoom / next;
     const newX = anchor.x - (anchor.x - oldX) * ratio;
     const newY = anchor.y - (anchor.y - oldY) * ratio;
-    const nextPan = clampPan(newX - (760 - 760 / next) / 2, newY - (520 - 520 / next) / 2, next);
+    const nextPan = clampPan(newX - (760 - 760 / next) / 2, newY - (760 - 760 / next) / 2, next);
     view.current = { zoom: next, pan: nextPan };
     setZoom(next);
     setPan(nextPan);
@@ -160,19 +160,19 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     <div className="life-map-layout">
       <div className="life-map" aria-label="中国生活轨迹地图">
         <div className="life-map-viewport">
-        <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(520 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
+        <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(760 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
           onClickCapture={(event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } }}>
           <defs>
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
             <pattern id="life-map-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#79a7c4" /></pattern>
             <radialGradient id="life-map-fade"><stop offset="0%" stopColor="white" /><stop offset="70%" stopColor="white" stopOpacity=".9" /><stop offset="100%" stopColor="white" stopOpacity=".35" /></radialGradient>
-            <mask id="life-map-dot-mask"><rect width="760" height="520" fill="url(#life-map-fade)" /></mask>
+            <mask id="life-map-dot-mask"><rect width="760" height="760" fill="url(#life-map-fade)" /></mask>
             <clipPath id="life-map-outline">{chinaMap.map(province => <path key={province.name} d={province.path} clipRule="evenodd" />)}</clipPath>
           </defs>
-          <rect width="760" height="520" fill="url(#china-map-grid)" />
+          <rect width="760" height="760" fill="url(#china-map-grid)" />
           <g clipPath="url(#life-map-outline)" mask="url(#life-map-dot-mask)" aria-hidden="true">
-            <rect width="760" height="520" fill="url(#life-map-dots)" />
+            <rect width="760" height="760" fill="url(#life-map-dots)" />
           </g>
           <g className="life-map-province-borders" aria-hidden="true">
             {chinaMap.map(province => <path key={province.name} d={province.path} fillRule="evenodd" />)}

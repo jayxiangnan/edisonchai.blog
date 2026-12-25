@@ -4306,3 +4306,27 @@ body:has(.reading-status) {
 .life-home .is-current-city .china-marker-dot { fill: #ffb547; }
 .life-home .is-current-city .city-marker-label { fill: #ffcb75; }
 .life-home .life-map-province-borders { fill: none; stroke: #64839b; stroke-width: .85; stroke-opacity: .8; stroke-linejoin: round; pointer-events: none; }
+
+/* Let the map sit directly on the page, with no card or clipped edges. */
+.life-home .life-map {
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+}
+.life-home .life-map-viewport {
+  overflow: visible;
+  padding: 0;
+  background: radial-gradient(ellipse at 51% 45%, #20334380 0%, #14212e30 52%, transparent 75%);
+}
+.life-home .china-map-art {
+  width: 100%;
+  height: auto;
+  max-height: min(76vh, 760px);
+  overflow: hidden;
+}
+.life-home .china-map-art > rect { opacity: .23; }
+.life-home .life-map-province-borders { stroke-opacity: .43; stroke-width: .65; }
+.life-home .china-map-caption { padding: 12px 0 8px; opacity: .8; }
+.life-home .china-map-selected { padding: 0 0 12px; }
