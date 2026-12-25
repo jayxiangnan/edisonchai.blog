@@ -4217,3 +4217,15 @@ body:has(.reading-status) {
 .life-map-viewport { box-sizing: border-box; padding-right: clamp(10px, 2%, 20px); }
 /* The map handles two-finger pinch gestures within its own viewport. */
 .life-map-viewport .china-map-art { touch-action: none; }
+
+/* The world map uses the available width; the timeline moves below when space is limited. */
+.life-map-layout { grid-template-columns: minmax(0, 2.15fr) minmax(240px, .85fr); gap: 16px; }
+.life-map { min-height: 0; justify-content: flex-start; }
+.life-map-viewport { padding-right: 0; }
+.life-map-viewport .china-map-art { height: auto; aspect-ratio: 760 / 400; }
+.life-map-feed-inner { padding: clamp(16px, 1.6vw, 26px); }
+@media (max-width: 1000px) {
+  .life-map-layout { grid-template-columns: minmax(0, 1fr); }
+  .life-map-feed { min-height: 150px; }
+  .life-map-feed-inner { position: static; max-height: 380px; }
+}

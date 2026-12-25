@@ -31,7 +31,7 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
     if (!form.place.trim() || (lat === null) !== (lon === null) ||
       (lat !== null && (!Number.isFinite(lat) || lat < 18 || lat > 54)) ||
       (lon !== null && (!Number.isFinite(lon) || lon < 73 || lon > 135.5))) {
-      setBusy(false); setMessage("请填写地点。自定义坐标需同时填写有效的中国境内纬度和经度。"); return;
+      setBusy(false); setMessage("请填写地点。自定义坐标需同时填写有效的纬度和经度。"); return;
     }
     if (!locatePlace(form.place, lon, lat)) {
       setBusy(false); setMessage("未识别该地点，请填写纬度和经度以显示在地图上。"); return;
@@ -57,8 +57,8 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
         <div className="field"><label htmlFor="track-date">日期</label><input id="track-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
         <div className="field"><label htmlFor="track-place">地点</label><input id="track-place" required maxLength={120} list="track-city-options" value={form.place} placeholder="例如 银川·阅海公园" onChange={(e) => setForm({ ...form, place: e.target.value })} /></div>
         <datalist id="track-city-options">{Object.keys(cityCoordinates).map((city) => <option key={city} value={city} />)}</datalist>
-        <div className="field"><label htmlFor="track-latitude">纬度（可选）</label><input id="track-latitude" type="number" step="any" min="18" max="54" placeholder="例如 37.9283" value={latitude} onChange={(e) => setLatitude(e.target.value)} /></div>
-        <div className="field"><label htmlFor="track-longitude">经度（可选）</label><input id="track-longitude" type="number" step="any" min="73" max="135.5" placeholder="例如 102.6380" value={longitude} onChange={(e) => setLongitude(e.target.value)} /></div>
+        <div className="field"><label htmlFor="track-latitude">纬度（可选）</label><input id="track-latitude" type="number" step="any" min="-60" max="85" placeholder="例如 37.9283" value={latitude} onChange={(e) => setLatitude(e.target.value)} /></div>
+        <div className="field"><label htmlFor="track-longitude">经度（可选）</label><input id="track-longitude" type="number" step="any" min="-180" max="180" placeholder="例如 102.6380" value={longitude} onChange={(e) => setLongitude(e.target.value)} /></div>
         <div className="field"><label htmlFor="track-category">分类</label><select id="track-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LifeTrack["category"] })}>{["生活", "旅行", "工作", "学习", "纪念"].map((item) => <option key={item}>{item}</option>)}</select></div>
         <div className="field"><label htmlFor="track-title">事件标题</label><input id="track-title" required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
       </div>
