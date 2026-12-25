@@ -7,6 +7,9 @@ export type MemeTemplate = {
   description: string;
   embeddedCaption?: boolean;
   category?: string;
+  editable?: boolean;
+  downloadable?: boolean;
+  attribution?: string;
 };
 
 export const memeTemplates: MemeTemplate[] = [

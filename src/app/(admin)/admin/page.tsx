@@ -46,6 +46,7 @@ export default async function AdminHome({
           <Link href="/admin/news" className="btn btn-secondary btn-sm">资讯管理</Link>
           <Link href="/admin/reading" className="btn btn-secondary btn-sm">连载阅读</Link>
           <Link href="/admin/projects" className="btn btn-secondary btn-sm">项目管理</Link>
+          <Link href="/admin/memes" className="btn btn-secondary btn-sm">表情包授权</Link>
           <Link href="/admin/media" className="btn btn-secondary btn-sm">媒体库</Link>
           <Link href="/admin/comments" className="btn btn-secondary btn-sm">评论管理</Link>
           <Link href="/admin/profile" className="btn btn-secondary btn-sm">站点资料</Link>

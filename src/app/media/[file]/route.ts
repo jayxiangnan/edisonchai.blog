@@ -7,7 +7,7 @@ type Context = { params: Promise<{ file: string }> };
 
 async function serve(request: Request, { params }: Context, head: boolean) {
   const { file } = await params;
-  if (!/^[a-zA-Z0-9._-]+$/.test(file) || file.includes(".."))
+  if (file.startsWith("meme-") || !/^[a-zA-Z0-9._-]+$/.test(file) || file.includes(".."))
     return new NextResponse(null, { status: 400 });
   const media = mediaInfo(file);
   if (!media || !detectType(media.mime)) return new NextResponse(null, { status: 404 });

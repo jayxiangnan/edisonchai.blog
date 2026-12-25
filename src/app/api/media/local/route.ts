@@ -14,7 +14,7 @@ export async function PUT(request: NextRequest) {
   const key = request.nextUrl.searchParams.get("key");
   const mime = request.headers.get("content-type") ?? "";
   // key 由 sign 接口生成；只允许安全文件名，避免路径穿越
-  if (!key || key.includes("/") || key.includes("..") || key.length > 200) {
+  if (!key || key.startsWith("meme-") || key.includes("/") || key.includes("..") || key.length > 200) {
     return NextResponse.json({ error: "Invalid key" }, { status: 400 });
   }
 
