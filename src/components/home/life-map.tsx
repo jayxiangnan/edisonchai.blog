@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import chinaMap from "@/data/china-map.json";
-import { cityCoordinates, currentCity, locatePlace, mapPoint, resolveMapCity, visitedCities } from "@/lib/life-map-places";
+import { cityCoordinates, currentCity, displayMapCity, locatePlace, mapPoint, resolveMapCity, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
 
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
@@ -110,7 +110,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const [selectedCity, setSelectedCity] = useState(currentCity);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const current = locations.find(({ entry }) => entry.id === selectedEvent);
-  const selectedPlace = current?.entry.place || selectedCity;
+  const selectedPlace = current ? displayMapCity(current.entry.place, current.entry.city) : selectedCity;
   const cities = [...new Set<string>([...visitedCities, ...locations.flatMap(({ city }) => city ? [city] : [])])];
   const events = locations.filter(({ entry, city, point }) => {
     if (selectedEvent) return entry.id === selectedEvent || !!(current?.point && point && point[0] === current.point[0] && point[1] === current.point[1]);
@@ -146,15 +146,17 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
                 <circle className="current-city-ring" r="13" />
               </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
+              <title>{city}</title>
               <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
             </g>;
           })}
           {mapped.filter(({ city, entry }) => {
             const located = locatePlace(entry.place, entry.longitude, entry.latitude);
             return !city || !located || located[0] !== cityCoordinates[city][0] || located[1] !== cityCoordinates[city][1];
-          }).map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
+          }).map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${displayMapCity(entry.place, entry.city)}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
-            <title>{entry.place} · {entry.title}</title>
+            <text className="city-marker-label" x="9" y="14">{displayMapCity(entry.place, entry.city)}</text>
+            <title>{displayMapCity(entry.place, entry.city)}</title>
           </g>)}
         </svg>
 
@@ -174,8 +176,8 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             {events.map(({ entry }) => <li key={entry.id} className="life-map-timeline-item">
               <span className="life-map-timeline-dot" aria-hidden="true" />
               {entry.date && <time dateTime={entry.date}>{entry.date}</time>}
-              <span className="life-map-event-place">{[entry.category, entry.place].filter(Boolean).join(" · ")}</span>
-              <h4>{entry.title || entry.place}</h4>
+              <span className="life-map-event-place">{[entry.category, displayMapCity(entry.place, entry.city)].filter(Boolean).join(" · ")}</span>
+              <h4>{entry.title || displayMapCity(entry.place, entry.city)}</h4>
               {entry.summary && <p>{entry.summary}</p>}
               {entry.detail && <details><summary>查看详情</summary><p className="life-map-detail">{entry.detail}</p></details>}
             </li>)}
@@ -191,7 +193,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
       <h3>其他生活记录</h3>
       <p>以下记录尚未设置地图坐标。</p>
       <ul>{unmapped.map(({ entry }) => <li key={entry.id}>
-        {entry.date && <time dateTime={entry.date}>{entry.date}</time>} · {entry.place} · <strong>{entry.title || entry.place}</strong>
+        {entry.date && <time dateTime={entry.date}>{entry.date}</time>} · {displayMapCity(entry.place, entry.city)} · <strong>{entry.title || displayMapCity(entry.place, entry.city)}</strong>
         {entry.summary && <p>{entry.summary}</p>}{entry.detail && <details><summary>查看详情</summary><p>{entry.detail}</p></details>}
       </li>)}</ul>
     </section>}

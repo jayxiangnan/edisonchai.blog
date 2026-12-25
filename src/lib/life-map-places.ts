@@ -1,4 +1,5 @@
 export const cityCoordinates: Record<string, [number, number]> = {
+  晋中: [112.7527, 37.6872], 泰安: [117.0876, 36.2003],
   自贡: [104.7784, 29.3392],
   三亚: [109.5119, 18.2528], 迪庆藏族自治州: [99.7065, 27.8269],
   甘孜藏族自治州: [101.9625, 30.0507],
@@ -32,6 +33,14 @@ export function mapPoint(longitude: number, latitude: number): [number, number] 
 
 export function resolveMapCity(place: string): string | null {
   return Object.keys(cityCoordinates).sort((a, b) => b.length - a.length).find((name) => place.includes(name)) ?? null;
+}
+
+export function displayMapCity(place: string, city?: string): string {
+  const known = resolveMapCity(city || "") || resolveMapCity(place);
+  if (known) return known;
+  const parts = place.split(/[·•/、,，\s]+/).filter(Boolean);
+  const cityPart = city?.trim() || parts.find((part) => /(?:市|自治州|地区|盟)$/.test(part)) || parts.at(-1) || place;
+  return cityPart.replace(/市$/, "");
 }
 
 export function locatePlace(place: string, longitude?: number | null, latitude?: number | null): [number, number] | null {

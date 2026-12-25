@@ -5,7 +5,7 @@ import { publicProjects } from "@/lib/project-catalog";
 import { newsItems } from "@/lib/news";
 import { readingRepository } from "@/lib/reading/repository";
 import { totalViews } from "@/lib/page-views";
-import { lifeTrackRepository } from "@/lib/life-track";
+import { publishedMappedLifeTracks } from "@/lib/mapped-life-tracks";
 
 export const dynamic = "force-dynamic";
 import { OrbitPortrait } from "@/components/home/orbit-portrait";
@@ -20,13 +20,13 @@ import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import { site } from "@/lib/site";
 export const metadata = seoPage("/", "Edison Chai · 产品、开发与生活记录", "Edison Chai 在银川记录软件开发、产品设计、阅读与生活轨迹，分享项目实践和技术资讯。");
 
-export default function Home() {
+export default async function Home() {
   const profile = getProfile();
   const all = articles();
   const featured = [...all].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3);
   const projects = publicProjects();
   const projectCount = projects.length;
-  const lifeTracks = lifeTrackRepository.published();
+  const lifeTracks = await publishedMappedLifeTracks();
   const modules = [
     { label: "文章", href: "/blog", count: all.length, unit: "篇" },
     { label: "项目", href: "/projects", count: projectCount, unit: "个" },

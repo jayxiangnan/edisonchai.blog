@@ -104,7 +104,9 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
       }
       const result = await response.json();
       if (!result.ok) throw new Error("保存失败，请重试");
-      resetForm(); setMessage(form.published ? (form.id ? "修改成功，首页已更新" : "添加成功，已同步至首页") : "保存成功，草稿不会显示在首页"); router.refresh();
+      resetForm(); setMessage(form.published
+        ? (result.mapped ? (form.id ? "修改成功，地图已更新" : "添加成功，已显示在地图") : "保存成功，未能自动定位，请编辑记录填写经纬度")
+        : "保存成功，草稿不会显示在首页"); router.refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : "保存失败"); }
     finally { setBusy(false); }
   }
