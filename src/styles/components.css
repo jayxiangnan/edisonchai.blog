@@ -4248,3 +4248,11 @@ body:has(.reading-status) {
   .meme-search > div { flex-wrap: wrap; }
   .meme-search input { flex-basis: 100%; }
 }
+.meme-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.meme-actions > button:not(.btn), .meme-remove { border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+.meme-actions > button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.meme-tile { width: 100%; }
+.meme-remove { margin-top: 4px; }
+.meme-editor .meme-motion { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.meme-editor .meme-motion input { accent-color: var(--accent); }
+.meme-editor .meme-actions .btn { margin-top: 0; }
