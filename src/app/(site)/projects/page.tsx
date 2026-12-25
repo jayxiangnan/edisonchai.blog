@@ -22,6 +22,11 @@ export default function Projects() {
           产品、开源、实验与写作的持续记录{projects.length ? `，共 ${projects.length} 个。` : "。"}
         </p>
       </header>
+      <Link href="/projects/memes" className="meme-project-entry">
+        <span className="eyebrow"><i aria-hidden="true" /> PROJECT LAB</span>
+        <strong>表情包工坊 →</strong>
+        <span>搜索经典台词，选择模板并生成表情包</span>
+      </Link>
       {projects.length ? (
         <ProjectShowcase />
       ) : (

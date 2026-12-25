@@ -4217,3 +4217,34 @@ body:has(.reading-status) {
 .life-map-viewport { box-sizing: border-box; padding-right: clamp(10px, 2%, 20px); }
 /* The map handles two-finger pinch gestures within its own viewport. */
 .life-map-viewport .china-map-art { touch-action: none; }
+
+/* Meme library and caption editor */
+.meme-project-entry { display: grid; gap: 8px; margin: 20px 0 28px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); color: var(--text-2); }
+.meme-project-entry strong { color: var(--text); font-size: 20px; }
+.meme-project-entry:hover { border-color: var(--accent); }
+.meme-studio { margin: 24px 0 48px; }
+.meme-search, .meme-library, .meme-editor { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); }
+.meme-search label, .meme-editor label { display: block; color: var(--text); font-size: 14px; margin-bottom: 8px; }
+.meme-search > div { display: flex; gap: 10px; }
+.meme-search input, .meme-editor textarea { min-width: 0; width: 100%; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; }
+.meme-search input { flex: 1; }
+.meme-workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.meme-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.meme-section-head h2 { font-size: 18px; margin: 0; color: var(--text); }
+.meme-section-head span, .meme-note, .meme-empty { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.meme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.meme-tile { overflow: hidden; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; }
+.meme-tile[aria-pressed="true"], .meme-tile:hover { border-color: var(--accent); }
+.meme-tile img, .meme-editor canvas { display: block; width: 100%; height: auto; }
+.meme-tile span { display: block; padding: 9px; font-size: 13px; }
+.meme-editor canvas { border-radius: 12px; margin-bottom: 16px; }
+.meme-editor textarea { min-height: 72px; resize: vertical; }
+.meme-editor .btn { margin-top: 12px; }
+.meme-note { margin-top: 10px; }
+.meme-reset { margin: 12px 0; background: none; border: 0; cursor: pointer; }
+@media (max-width: 700px) {
+  .meme-workspace { grid-template-columns: minmax(0, 1fr); }
+  .meme-search, .meme-library, .meme-editor { padding: 14px; }
+  .meme-search > div { flex-wrap: wrap; }
+  .meme-search input { flex-basis: 100%; }
+}
