@@ -149,7 +149,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
           </defs>
           <rect width="760" height="400" fill="url(#china-map-grid)" />
-          <g transform={worldView ? undefined : "translate(-680 -280) scale(3)"}>
+          <g transform={worldView ? undefined : "translate(-769 -196) scale(3)"}>
           <g className="china-provinces" aria-hidden="true">
             {worldLand.map(({name, path}) => <path key={name} d={path} fillRule="evenodd" />)}
           </g>
