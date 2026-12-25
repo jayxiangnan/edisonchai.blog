@@ -4330,3 +4330,15 @@ body:has(.reading-status) {
 .life-home .life-map-province-borders { stroke-opacity: .43; stroke-width: .65; }
 .life-home .china-map-caption { padding: 12px 0 8px; opacity: .8; }
 .life-home .china-map-selected { padding: 0 0 12px; }
+
+/* The main map uses the available width; distant islands appear in an inset. */
+.life-home .life-map-viewport { background: transparent; }
+.life-home .china-map-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  touch-action: auto;
+}
+.life-home .life-map-island-inset { opacity: .7; pointer-events: none; }
+.life-home .china-map-caption { padding-top: 4px; }
