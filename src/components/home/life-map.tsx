@@ -174,6 +174,9 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           <g clipPath="url(#life-map-outline)" mask="url(#life-map-dot-mask)" aria-hidden="true">
             <rect width="760" height="520" fill="url(#life-map-dots)" />
           </g>
+          <g className="life-map-province-borders" aria-hidden="true">
+            {chinaMap.map(province => <path key={province.name} d={province.path} fillRule="evenodd" />)}
+          </g>
           <g className="life-map-routes" aria-hidden="true">
             {routePoints.slice(1).map((to, index) => {
               const from = routePoints[index];

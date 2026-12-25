@@ -4305,3 +4305,4 @@ body:has(.reading-status) {
 .life-home .city-marker-label { fill: #edf4fa; stroke: #14212e; stroke-width: 3.5px; }
 .life-home .is-current-city .china-marker-dot { fill: #ffb547; }
 .life-home .is-current-city .city-marker-label { fill: #ffcb75; }
+.life-home .life-map-province-borders { fill: none; stroke: #64839b; stroke-width: .85; stroke-opacity: .8; stroke-linejoin: round; pointer-events: none; }
