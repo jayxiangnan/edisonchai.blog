@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { LifeTrack } from "@/lib/life-track";
-import { locatePlace } from "@/lib/life-map-places";
 
 type Region = { id: string; name: string };
 async function regions(parent: string, signal: AbortSignal): Promise<Region[]> {
@@ -96,9 +95,6 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
       (lon !== null && (!Number.isFinite(lon) || lon < 73 || lon > 135.5))) {
       setBusy(false); setMessage("请填写地点。自定义坐标需同时填写有效的纬度和经度。"); return;
     }
-    if (!locatePlace(place, lon, lat)) {
-      setBusy(false); setMessage("未识别该地点，请填写纬度和经度以显示在地图上。"); return;
-    }
     const id = form.id || `${form.date}-${crypto.randomUUID().slice(0, 8)}`;
     try {
       const response = await fetch("/api/admin/life-track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, id, place, province: p, city: c, district: d, latitude: lat, longitude: lon }) });
@@ -120,7 +116,7 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
   return <div className="life-admin">
     <form className="admin-card admin-form" onSubmit={save}>
       <h2>{form.id ? "编辑生活轨迹" : "添加一条生活轨迹"}</h2>
-      <p className="admin-subtitle">填写地点、日期和事件后保存。选择省市区后可补充具体地点。常见城市会自动定位，未识别地点请填写经纬度。勾选公开展示后，记录会出现在首页时间线和地图上。</p>
+      <p className="admin-subtitle">填写地点、日期和事件后保存。选择省市区后可补充具体地点。常见城市会自动定位，其他地点可填写经纬度。未定位记录仍会显示在首页记录列表。勾选公开展示后，记录会出现在首页时间线和地图上。</p>
       <div className="life-form-grid">
         <div className="field"><label htmlFor="track-date">日期</label><input id="track-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
         <div className="field"><label htmlFor="track-province">省 / 自治区 / 直辖市</label><select id="track-province" value={province} onChange={e => changeProvince(e.target.value)}><option value="">选择省份</option>{provinces.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>

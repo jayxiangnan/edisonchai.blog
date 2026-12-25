@@ -122,7 +122,9 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); };
   const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); };
 
+  const unmapped = locations.filter(item => !item.point);
   return (
+    <>
     <div className="life-map-layout">
       <div className="life-map" aria-label="中国生活轨迹地图">
         <div className="life-map-viewport">
@@ -185,5 +187,14 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
         </div>
       </aside>
     </div>
+    {unmapped.length > 0 && <section className="admin-card" aria-label="其他生活记录">
+      <h3>其他生活记录</h3>
+      <p>以下记录尚未设置地图坐标。</p>
+      <ul>{unmapped.map(({ entry }) => <li key={entry.id}>
+        <time dateTime={entry.date}>{entry.date}</time> · {entry.place} · <strong>{entry.title}</strong>
+        <p>{entry.summary}</p>{entry.detail && <details><summary>查看详情</summary><p>{entry.detail}</p></details>}
+      </li>)}</ul>
+    </section>}
+    </>
   );
 }
