@@ -30,11 +30,15 @@ export function mapPoint(longitude: number, latitude: number): [number, number] 
   return [28 + (longitude - 73) * 11.8, 28 + (54 - latitude) * 14];
 }
 
+export function resolveMapCity(place: string): string | null {
+  return Object.keys(cityCoordinates).sort((a, b) => b.length - a.length).find((name) => place.includes(name)) ?? null;
+}
+
 export function locatePlace(place: string, longitude?: number | null, latitude?: number | null): [number, number] | null {
   if (longitude != null && latitude != null) {
     return longitude >= 73 && longitude <= 135.5 && latitude >= 18 && latitude <= 54
       ? [longitude, latitude] : null;
   }
-  const city = Object.keys(cityCoordinates).sort((a, b) => b.length - a.length).find((name) => place.includes(name));
+  const city = resolveMapCity(place);
   return city ? cityCoordinates[city] : null;
 }
