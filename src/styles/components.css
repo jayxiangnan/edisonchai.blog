@@ -4256,3 +4256,13 @@ body:has(.reading-status) {
 .meme-editor .meme-motion { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .meme-editor .meme-motion input { accent-color: var(--accent); }
 .meme-editor .meme-actions .btn { margin-top: 0; }
+
+.meme-filters, .meme-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+.meme-filters button, .meme-controls select { border: 1px solid var(--line); color: var(--text-2); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; }
+.meme-filters button { cursor: pointer; }
+.meme-filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.meme-tile img { aspect-ratio: 16 / 11; object-fit: cover; }
+.meme-tile small { float: right; color: var(--muted); }
+.meme-controls label { margin: 0; display: grid; gap: 5px; font-size: 12px; }
+.meme-controls input { accent-color: var(--accent); max-width: 120px; }
+.meme-controls input[type="color"] { width: 42px; height: 30px; padding: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }

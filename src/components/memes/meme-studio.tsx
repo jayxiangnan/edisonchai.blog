@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { memeTemplates, searchMemes, type MemeTemplate } from "@/lib/memes/templates";
 import { localMemes, type LocalMeme } from "@/lib/memes/local-library";
-import { drawMeme } from "@/lib/memes/render";
+import { drawMeme, defaultCaptionStyle, type CaptionStyle } from "@/lib/memes/render";
 
 export function MemeStudio() {
   const [query, setQuery] = useState("");
@@ -13,6 +13,8 @@ export function MemeStudio() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [category, setCategory] = useState("全部");
+  const [style, setStyle] = useState<CaptionStyle>(defaultCaptionStyle);
   const [motion, setMotion] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [saved, setSaved] = useState<LocalMeme[]>([]);
@@ -34,8 +36,9 @@ export function MemeStudio() {
 
   useEffect(() => {
     let active = true;
+    const objectUrls = urls.current;
     localMemes("list").then(items => { if (active) updateLibrary(items); }).catch(() => { if (active) setError("本地表情库无法打开。"); });
-    return () => { active = false; urls.current.forEach(url => URL.revokeObjectURL(url)); };
+    return () => { active = false; objectUrls.forEach(url => URL.revokeObjectURL(url)); };
   }, []);
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function MemeStudio() {
       const embedded = !!selected.embeddedCaption && caption === selected.caption;
       const render = (time: number) => {
         if (cancelled) return;
-        drawMeme(ctx, image, caption, motion ? time / 1000 * Math.PI * 2 : 0, embedded);
+        drawMeme(ctx, image, caption, motion ? time / 1000 * Math.PI * 2 : 0, embedded, style);
         if (motion) frame = requestAnimationFrame(render);
       };
       render(0);
@@ -59,7 +62,7 @@ export function MemeStudio() {
     image.onerror = () => { if (!cancelled) { setReady(false); setError("模板加载失败，请重新选择。"); } };
     image.src = selected.image;
     return () => { cancelled = true; cancelAnimationFrame(frame); };
-  }, [selected, caption, motion]);
+  }, [selected, caption, motion, style]);
 
   function selectTemplate(template: MemeTemplate, text = template.caption) {
     setError(""); setNotice("");
@@ -71,12 +74,13 @@ export function MemeStudio() {
   const matches = search ? searchMemes(search) : memeTemplates;
   const normalized = (s: string) => s.toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
   const localMatches = localTemplates.filter(t => !search || [t.title, t.caption, ...t.aliases].some(s => normalized(s).includes(normalized(search))));
-  const results = favoritesOnly ? localMatches : [...matches, ...localMatches];
+  const results = (favoritesOnly ? localMatches : [...matches, ...localMatches])
+    .filter(t => category === "全部" || t.category === category);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const text = query.trim();
-    setSearch(text); setNotice(""); setError("");
+    setSearch(text); setCategory("全部"); setNotice(""); setError("");
     if (!text) return;
     const local = localTemplates.find(t => [t.title, t.caption, ...t.aliases].some(s => normalized(s).includes(normalized(text))));
     const match = searchMemes(text)[0] || local;
@@ -102,7 +106,7 @@ export function MemeStudio() {
       thumb.width = 1; thumb.height = 1;
       image.close();
       await saveBlob(file, file.name.replace(/\.[^.]+$/, ""), ["上传"]);
-      setFavoritesOnly(true); setSearch(""); setQuery(""); setNotice("素材已保存到此浏览器的本地表情库。");
+      setFavoritesOnly(true); setCategory("全部"); setSearch(""); setQuery(""); setNotice("素材已保存到此浏览器的本地表情库。");
     } catch { setError("图片导入失败，请检查文件或浏览器存储空间。"); }
   }
 
@@ -125,11 +129,11 @@ export function MemeStudio() {
       let blob: Blob;
       if (format === "gif") {
         const { exportGif } = await import("@/lib/memes/render");
-        blob = exportGif(imageRef.current, caption, !!selected.embeddedCaption && caption === selected.caption);
+        blob = exportGif(imageRef.current, caption, !!selected.embeddedCaption && caption === selected.caption, style);
       } else {
         if (motion) {
           const ctx = canvas.current?.getContext("2d");
-          if (ctx) drawMeme(ctx, imageRef.current, caption, 0, !!selected.embeddedCaption && caption === selected.caption);
+          if (ctx) drawMeme(ctx, imageRef.current, caption, 0, !!selected.embeddedCaption && caption === selected.caption, style);
         }
         blob = await canvasBlob();
       }
@@ -139,6 +143,14 @@ export function MemeStudio() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch { setError("导出失败，请重试。"); }
     finally { setBusy(false); }
+  }
+
+  async function copyImage() {
+    try {
+      const blob = await canvasBlob();
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      setNotice("已复制图片。"); setError("");
+    } catch { setError("浏览器未允许复制图片，请使用下载 PNG。"); }
   }
 
   async function removeLocal(id: string) {
@@ -161,16 +173,19 @@ export function MemeStudio() {
       <section className="meme-library" aria-label="表情包模板库">
         <div className="meme-section-head"><h2>{favoritesOnly ? "本地表情库" : search ? "搜索结果" : "模板库"}</h2><span>{results.length} 个模板</span></div>
         <div className="meme-actions">
-          <button type="button" aria-pressed={!favoritesOnly} onClick={() => { setFavoritesOnly(false); setSearch(""); setQuery(""); }}>全部模板</button>
-          <button type="button" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(true); setSearch(""); setQuery(""); }}>本地收藏 {saved.length}</button>
+          <button type="button" aria-pressed={!favoritesOnly} onClick={() => { setFavoritesOnly(false); setCategory("全部"); setSearch(""); setQuery(""); }}>全部模板</button>
+          <button type="button" aria-pressed={favoritesOnly} onClick={() => { setFavoritesOnly(true); setCategory("全部"); setSearch(""); setQuery(""); }}>本地收藏 {saved.length}</button>
           <button type="button" onClick={() => upload.current?.click()}>上传图片</button>
           <input ref={upload} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={importImage} />
         </div>
+        {!favoritesOnly && <div className="meme-filters" aria-label="模板分类">
+          {["全部", "影视", "动物", "情绪", "日常"].map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>{c}</button>)}
+        </div>}
         {results.length ? <div className="meme-grid">{results.map(template =>
           <div key={template.id}>
             <button type="button" className="meme-tile" aria-pressed={selected.id === template.id} onClick={() => selectTemplate(template)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={template.image} alt="" /><span>{template.title}</span>
+              <img src={template.image} alt="" /><span>{template.title}<small>{template.category || "本地"}</small></span>
             </button>
             {localTemplates.some(t => t.id === template.id) && <button className="meme-remove" type="button" onClick={() => void removeLocal(template.id)}>移除本地素材</button>}
           </div>
@@ -185,10 +200,24 @@ export function MemeStudio() {
         <canvas ref={canvas} width={640} height={440} role="img" aria-label={`${selected.description}，字幕：${caption}`} />
         <label htmlFor="meme-caption">编辑字幕</label>
         <textarea id="meme-caption" value={caption} maxLength={100} onChange={e => { setReady(false); setError(""); setCaption(e.target.value); }} />
+        <div className="meme-controls">
+          <label>字幕位置
+            <select value={style.position} onChange={e => setStyle({ ...style, position: e.target.value as CaptionStyle["position"] })}>
+              <option value="top">顶部</option><option value="center">居中</option><option value="bottom">底部</option>
+            </select>
+          </label>
+          <label>字号 {style.size}px
+            <input type="range" min="20" max="56" value={style.size} onChange={e => setStyle({ ...style, size: Number(e.target.value) })} />
+          </label>
+          <label>文字颜色
+            <input type="color" value={style.color} onChange={e => setStyle({ ...style, color: e.target.value })} />
+          </label>
+        </div>
         <label className="meme-motion"><input type="checkbox" checked={motion} onChange={e => { setReady(false); setMotion(e.target.checked); }} /> 动态预览</label>
         <div className="meme-actions">
           <button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={() => void download("png")}>下载 PNG</button>
           <button type="button" className="btn btn-secondary" disabled={!ready || busy} onClick={() => void download("gif")}>下载 GIF</button>
+          <button type="button" className="btn btn-secondary" disabled={!ready} onClick={() => void copyImage()}>复制图片</button>
           <button type="button" className="btn btn-secondary" disabled={!ready} onClick={() => void saveFavorite()}>收藏</button>
         </div>
         <p className="meme-note">{selected.embeddedCaption ? "经典画面包含原字幕，修改后会在底部叠加新文字。" : "素材与收藏保存在当前浏览器。GIF 使用循环缩放生成动态效果。"}</p>
