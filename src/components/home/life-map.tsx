@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import chinaMap from "@/data/china-map.json";
 import { cityCoordinates, currentCity, displayMapCity, locatePlace, mapPoint, resolveMapCity, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
@@ -48,8 +48,16 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     return city === selectedCity;
   }).sort((a, b) => b.entry.date.localeCompare(a.entry.date));
   const dialog = useRef<HTMLDialogElement>(null);
-  const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); dialog.current?.showModal(); };
-  const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); dialog.current?.showModal(); };
+  const [dialogOpen, setDialogOpen] = useState(false);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (dialogOpen && !element.open) element.showModal();
+    if (!dialogOpen && element.open) element.close();
+  }, [dialogOpen]);
+  const closeDialog = () => { dialog.current?.close(); setDialogOpen(false); };
+  const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); setDialogOpen(true); };
+  const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); setDialogOpen(true); };
   const labels = placeLabels(cities.map(city => {
     const [x, y] = mapPoint(...cityCoordinates[city]);
     return { city, x, y };
@@ -125,8 +133,11 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{cities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
-      <dialog ref={dialog} className="life-map-dialog" aria-label="所选地点的生活时间线" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
-        <button type="button" className="life-map-dialog-close" aria-label="关闭事件窗口" onClick={() => dialog.current?.close()}>×</button>
+      <dialog ref={dialog} className="life-map-dialog" aria-label="所选地点的生活时间线"
+        onClose={() => setDialogOpen(false)}
+        onCancel={event => { event.preventDefault(); closeDialog(); }}
+        onClick={event => { if (event.target === event.currentTarget) closeDialog(); }}>
+        <button type="button" className="life-map-dialog-close" aria-label="关闭事件窗口" onClick={closeDialog}>×</button>
       <aside className="life-map-feed">
         <div className="life-map-feed-inner">
           <header className="life-map-feed-header" aria-live="polite">
