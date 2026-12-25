@@ -1,22 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import worldLand from "@/data/world-land.json";
+import chinaMap from "@/data/china-map.json";
 import { cityCoordinates, currentCity, locatePlace, mapPoint, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
 
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
   const [zoom, setZoom] = useState(1);
-  const [worldView, setWorldView] = useState(false);
-  const mapContainer = useRef<HTMLDivElement>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; panX: number; panY: number; moved: boolean } | null>(null);
   const width = 760 / zoom;
-  const height = 400 / zoom;
+  const height = 520 / zoom;
   const clampPan = (x: number, y: number, scale: number) => ({
     x: Math.max(-(760 - 760 / scale) / 2, Math.min((760 - 760 / scale) / 2, x)),
-    y: Math.max(-(400 - 400 / scale) / 2, Math.min((400 - 400 / scale) / 2, y)),
+    y: Math.max(-(520 - 520 / scale) / 2, Math.min((520 - 520 / scale) / 2, y)),
   });
   const startDrag = (event: PointerEvent<SVGSVGElement>) => {
     drag.current = null;
@@ -52,11 +50,11 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     const previous = view.current;
     const next = Math.max(1, Math.min(3, scale));
     const oldX = (760 - 760 / previous.zoom) / 2 + previous.pan.x;
-    const oldY = (400 - 400 / previous.zoom) / 2 + previous.pan.y;
+    const oldY = (520 - 520 / previous.zoom) / 2 + previous.pan.y;
     const ratio = previous.zoom / next;
     const newX = anchor.x - (anchor.x - oldX) * ratio;
     const newY = anchor.y - (anchor.y - oldY) * ratio;
-    const nextPan = clampPan(newX - (760 - 760 / next) / 2, newY - (400 - 400 / next) / 2, next);
+    const nextPan = clampPan(newX - (760 - 760 / next) / 2, newY - (520 - 520 / next) / 2, next);
     view.current = { zoom: next, pan: nextPan };
     setZoom(next);
     setPan(nextPan);
@@ -110,13 +108,6 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const mapped = locations.filter((item) => item.point !== null);
   const [selectedCity, setSelectedCity] = useState(currentCity);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const [previewPoint, setPreviewPoint] = useState<[number, number]>([50, 20]);
-  const positionPreview = (element: SVGGElement) => {
-    const rect = element.getBoundingClientRect();
-    const svg = svgRef.current?.getBoundingClientRect();
-    if (svg) setPreviewPoint([Math.max(2, Math.min(65, (rect.left - svg.left) / svg.width * 100)), Math.max(2, Math.min(55, (rect.bottom - svg.top) / svg.height * 100))]);
-  };
   const current = locations.find(({ entry }) => entry.id === selectedEvent);
   const selectedPlace = current?.entry.place || selectedCity;
   const events = locations.filter(({ entry, point }) => {
@@ -132,56 +123,47 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); };
 
   return (
-    <div className="life-map-layout world-map-layout" onPointerLeave={() => setPreview(false)} onKeyDown={(event) => { if (event.key === "Escape") setPreview(false); }}>
-      <div ref={mapContainer} className="life-map" aria-label="世界生活轨迹地图">
-        <div className="map-view-controls">
-          <span>{worldView ? "世界地图" : "中国地图"}</span>
-          <div><button type="button" onClick={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void mapContainer.current?.requestFullscreen?.(); }}>全屏</button><button type="button" aria-pressed={!worldView} onClick={() => { setWorldView(false); setZoom(1); setPan({x: 0, y: 0}); }}>所在国</button>
-          <button type="button" aria-pressed={worldView} onClick={() => { setWorldView(true); setZoom(1); setPan({x: 0, y: 0}); }}>世界</button>
-          <button type="button" aria-label="放大地图" onClick={() => setZoom(z => Math.min(3, z * 1.4))}>＋</button>
-          <button type="button" aria-label="缩小地图" onClick={() => { setZoom(z => Math.max(1, z / 1.4)); setPan({x: 0, y: 0}); }}>−</button></div>
-        </div>
+    <div className="life-map-layout">
+      <div className="life-map" aria-label="中国生活轨迹地图">
         <div className="life-map-viewport">
-        <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(400 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="世界地图与事件地点"
+        <svg ref={svgRef} className={`china-map-art${zoom > 1 ? " is-zoomed" : ""}`} viewBox={`${(760 - width) / 2 + pan.x} ${(520 - height) / 2 + pan.y} ${width} ${height}`} role="group" aria-label="中国省级地图与事件地点"
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}
           onClickCapture={(event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } }}>
           <defs>
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
           </defs>
-          <rect width="760" height="400" fill="url(#china-map-grid)" />
-          <g transform={worldView ? undefined : "translate(-769 -196) scale(3)"}>
-          <g className="china-provinces" aria-hidden="true">
-            {worldLand.map(({name, path}) => <path key={name} d={path} fillRule="evenodd" />)}
+          <rect width="760" height="520" fill="url(#china-map-grid)" />
+          <g className="china-provinces">
+            {chinaMap.map((province) => <path key={province.name} d={province.path} fillRule="evenodd"><title>{province.name}</title></path>)}
           </g>
           {visitedCities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);
             const westLabel = ["丽江", "香格里拉", "迪庆藏族自治州", "兰州", "甘孜藏族自治州"].includes(city);
             const labelY = city === "迪庆藏族自治州" ? 28 : city === "香格里拉" ? -10 : city === "甘孜藏族自治州" ? -10 : city === "兰州" ? -8 : 14;
-            return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onPointerEnter={(event) => { if (event.pointerType === "mouse") { positionPreview(event.currentTarget); selectCity(city); setPreview(true); } }} onFocus={() => { selectCity(city); setPreview(true); }} onClick={() => { selectCity(city); setPreview(true); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
+            return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
               {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
                 <circle className="current-city-wave wave-one" r="18" />
                 <circle className="current-city-wave wave-two" r="18" />
                 <circle className="current-city-ring" r="13" />
               </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
-              {(!worldView || zoom >= 2 || city === selectedCity || city === currentCity) && <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>}
+              <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
             </g>;
           })}
-          {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onPointerEnter={(event) => { if (event.pointerType === "mouse") { positionPreview(event.currentTarget); selectEvent(entry); setPreview(true); } }} onFocus={() => { selectEvent(entry); setPreview(true); }} onClick={() => { selectEvent(entry); setPreview(true); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
+          {mapped.map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${entry.place}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
             <title>{entry.place} · {entry.title}</title>
           </g>)}
-          </g>
         </svg>
 
         </div>
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{visitedCities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
-      {preview && <aside style={{ left: `min(${previewPoint[0]}%, calc(100% - 330px))`, top: `${previewPoint[1]}%` }} className="life-map-feed world-map-preview" aria-label="所选地点的生活时间线">
+      <aside className="life-map-feed" aria-label="所选地点的生活时间线">
         <div className="life-map-feed-inner">
           <header className="life-map-feed-header" aria-live="polite">
-            <span className="life-map-feed-eyebrow">LIFE TIMELINE</span><button className="map-preview-close" onClick={() => setPreview(false)} aria-label="关闭预览">×</button>
+            <span className="life-map-feed-eyebrow">LIFE TIMELINE</span>
             <h3>{selectedPlace}</h3>
             {selectedCity === currentCity && !selectedEvent && <span className="life-current-badge">当前所在</span>}
             <p>{events.length ? `共 ${events.length} 条生活事件` : "已到访 · 暂无事件记录"}</p>
@@ -201,7 +183,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             <p>在后台添加该地点的生活事件和日期后，时间线会显示在这里。</p>
           </div>}
         </div>
-      </aside>}
+      </aside>
     </div>
   );
 }
