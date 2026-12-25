@@ -4281,3 +4281,14 @@ body:has(.reading-status) {
 .meme-submission { margin: 20px 0 48px; }
 .meme-submission summary { cursor: pointer; color: var(--text); font-weight: 600; }
 .meme-submission form { margin-top: 16px; }
+
+/* Give the map the available page width and open events on demand. */
+.life-home .life-map-layout { display: block; }
+.life-home .life-map { width: 100%; }
+.life-home .life-map-viewport { padding: 0; }
+.life-home .china-map-art { width: 100%; height: auto; max-height: none; }
+.life-map-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100vw - 32px)); max-height: min(75vh, 640px); overflow: auto; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-xl); background: var(--surface); color: var(--text); box-shadow: 0 20px 70px #0005; }
+.life-map-dialog::backdrop { background: #0005; }
+.life-map-dialog .life-map-feed { overflow: visible; border: 0; background: transparent; }
+.life-map-dialog .life-map-feed-inner { position: static; overflow: visible; padding: 24px; }
+.life-map-dialog-close { position: absolute; top: 14px; right: 16px; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 22px; color: var(--text); background: var(--surface-2); cursor: pointer; }

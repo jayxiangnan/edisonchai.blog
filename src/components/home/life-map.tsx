@@ -5,6 +5,31 @@ import chinaMap from "@/data/china-map.json";
 import { cityCoordinates, currentCity, displayMapCity, locatePlace, mapPoint, resolveMapCity, visitedCities } from "@/lib/life-map-places";
 import type { LifeTrack } from "@/lib/life-track";
 
+function placeLabels(points: { city: string; x: number; y: number }[]) {
+  const boxes: { left: number; right: number; top: number; bottom: number }[] = [];
+  const labels = new Map<string, { x: number; y: number; anchor: "start" | "end" }>();
+  for (const point of points) {
+    const w = point.city.length * 12 + 5;
+    const candidates = [
+      { x: 9, y: 4, anchor: "start" as const }, { x: -9, y: 4, anchor: "end" as const },
+      { x: 0, y: -11, anchor: "start" as const }, { x: 0, y: 20, anchor: "start" as const },
+      { x: 12, y: -15, anchor: "start" as const }, { x: -12, y: 22, anchor: "end" as const },
+    ];
+    for (const label of candidates) {
+      const left = point.x + label.x - (label.anchor === "end" ? w : 0);
+      const top = point.y + label.y - 13;
+      const box = { left, right: left + w, top, bottom: top + 17 };
+      if (box.left < 0 || box.right > 760 || box.top < 0 || box.bottom > 520 ||
+        boxes.some(b => box.left < b.right && box.right > b.left && box.top < b.bottom && box.bottom > b.top) ||
+        points.some(p => p.city !== point.city && p.x > box.left - 5 && p.x < box.right + 5 && p.y > box.top - 5 && p.y < box.bottom + 5)) continue;
+      boxes.push(box);
+      labels.set(point.city, label);
+      break;
+    }
+  }
+  return labels;
+}
+
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
   const [zoom, setZoom] = useState(1);
@@ -116,8 +141,13 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     if (selectedEvent) return entry.id === selectedEvent || !!(current?.point && point && point[0] === current.point[0] && point[1] === current.point[1]);
     return city === selectedCity;
   }).sort((a, b) => b.entry.date.localeCompare(a.entry.date));
-  const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); };
-  const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); };
+  const dialog = useRef<HTMLDialogElement>(null);
+  const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); dialog.current?.showModal(); };
+  const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); dialog.current?.showModal(); };
+  const labels = placeLabels(cities.map(city => {
+    const [x, y] = mapPoint(...cityCoordinates[city]);
+    return { city, x, y };
+  }));
 
   const unmapped = locations.filter(item => !item.point);
   return (
@@ -137,8 +167,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           </g>
           {cities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);
-            const westLabel = ["丽江", "香格里拉", "迪庆藏族自治州", "兰州", "甘孜藏族自治州", "成都"].includes(city);
-            const labelY = city === "迪庆藏族自治州" ? 28 : city === "香格里拉" ? -10 : city === "甘孜藏族自治州" ? -10 : city === "兰州" ? -8 : city === "成都" ? -10 : city === "自贡" ? 18 : 14;
+            const label = labels.get(city);
             return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
               {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
                 <circle className="current-city-wave wave-one" r="18" />
@@ -147,7 +176,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
               </g>}
               <circle className="china-marker-hit" r="11" /><circle className="china-marker-dot" r="4.5" />
               <title>{city}</title>
-              <text className="city-marker-label" x={westLabel ? -9 : 9} y={labelY} textAnchor={westLabel ? "end" : "start"}>{city}</text>
+              {label && <text className="city-marker-label" x={label.x} y={label.y} textAnchor={label.anchor}>{city}</text>}
             </g>;
           })}
           {mapped.filter(({ city, entry }) => {
@@ -155,7 +184,6 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
             return !city || !located || located[0] !== cityCoordinates[city][0] || located[1] !== cityCoordinates[city][1];
           }).map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${displayMapCity(entry.place, entry.city)}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
-            <text className="city-marker-label" x="9" y="14">{displayMapCity(entry.place, entry.city)}</text>
             <title>{displayMapCity(entry.place, entry.city)}</title>
           </g>)}
         </svg>
@@ -164,7 +192,9 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{cities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
-      <aside className="life-map-feed" aria-label="所选地点的生活时间线">
+      <dialog ref={dialog} className="life-map-dialog" aria-label="所选地点的生活时间线" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+        <button type="button" className="life-map-dialog-close" aria-label="关闭事件窗口" onClick={() => dialog.current?.close()}>×</button>
+      <aside className="life-map-feed">
         <div className="life-map-feed-inner">
           <header className="life-map-feed-header" aria-live="polite">
             <span className="life-map-feed-eyebrow">LIFE TIMELINE</span>
@@ -188,6 +218,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           </div>}
         </div>
       </aside>
+      </dialog>
     </div>
     {unmapped.length > 0 && <section className="admin-card" aria-label="其他生活记录">
       <h3>其他生活记录</h3>
