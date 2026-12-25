@@ -38,6 +38,10 @@ export function MemeStudio() {
       if (!ctx) { setError("浏览器不支持画布。"); return; }
       ctx.clearRect(0, 0, 640, 440);
       ctx.drawImage(image, 0, 0, 640, 440);
+      if (selected.embeddedCaption && caption === selected.caption) {
+        setReady(true);
+        return;
+      }
       ctx.font = 'bold 36px "PingFang SC", "Microsoft YaHei", sans-serif';
       const lines = wrapText(ctx, caption, 590);
       const lineHeight = 44;
@@ -122,7 +126,7 @@ export function MemeStudio() {
         <label htmlFor="meme-caption">编辑字幕</label>
         <textarea id="meme-caption" value={caption} maxLength={100} onChange={e => { setReady(false); setError(""); setCaption(e.target.value); }} />
         <button type="button" className="btn btn-primary" disabled={!ready} onClick={download}>下载 PNG</button>
-        <p className="meme-note">模板为原创风格化插画，可自由修改字幕。</p>
+        <p className="meme-note">{selected.embeddedCaption ? "此模板使用提供的经典画面，原字幕已嵌入图片。修改字幕会在底部叠加新文字。" : "模板为原创风格化插画，可自由修改字幕。"}</p>
       </section>
     </div>
   </div>;

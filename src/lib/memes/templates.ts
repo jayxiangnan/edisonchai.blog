@@ -5,6 +5,7 @@ export type MemeTemplate = {
   aliases: string[];
   image: string;
   description: string;
+  embeddedCaption?: boolean;
 };
 
 export const memeTemplates: MemeTemplate[] = [
@@ -13,8 +14,9 @@ export const memeTemplates: MemeTemplate[] = [
     title: "丁青 · 一起走啊",
     caption: "瘦巴巴的老爷们，一起走啊",
     aliases: ["瘦巴巴的老爷们 一起走啊", "瘦巴巴的老爷们", "丁青", "新世界", "一起走啊", "韩国 黑帮 西装"],
-    image: "/memes/ding-qing.svg",
-    description: "西装男子在昏黄走廊回头招呼的电影感插画",
+    image: "/memes/ding-qing-scene.png",
+    description: "丁青戴墨镜穿白西装的经典表情包画面",
+    embeddedCaption: true,
   },
   {
     id: "cat-stare",
