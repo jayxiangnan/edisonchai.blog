@@ -1,3 +1,4 @@
+import { seoPage } from "@/lib/seo";
 import Link from "next/link";
 import { RouteButton } from "@/components/ui/route-button";
 import type { Metadata } from "next";
@@ -7,10 +8,7 @@ import { viewCounts } from "@/lib/page-views";
 import { ViewCount } from "@/components/ui/view-count";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export const metadata: Metadata = {
-  title: "阅读",
-  description: "按系列阅读长篇连载、教程与深度整理。",
-};
+export const metadata: Metadata = seoPage("/reading", "阅读", "按系列阅读长篇连载、教程与深度整理。");
 
 export const dynamic = "force-dynamic";
 

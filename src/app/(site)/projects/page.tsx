@@ -1,3 +1,4 @@
+import { seoPage } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -5,7 +6,7 @@ import { ProjectShowcase } from "@/components/home/project-showcase";
 import { publicProjects } from "@/lib/project-catalog";
 import { EmptyState } from "@/components/ui/empty-state";
 
-export const metadata: Metadata = { title: "项目", description: "产品、开源、实验与写作项目" };
+export const metadata = seoPage("/projects", "项目", "浏览产品、开源与实验项目，了解项目背景和实现。");
 
 export default function Projects() {
   const projects = publicProjects();

@@ -1,3 +1,4 @@
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -19,7 +20,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = newsItem((await params).slug);
-  return item ? { title: item.title, description: item.description } : {};
+  return item ? seoPage(`/news/${encodeURIComponent(item.slug)}`, item.title, item.description, "article") : {};
 }
 
 export default async function NewsDetail({ params }: Props) {
@@ -28,6 +29,12 @@ export default async function NewsDetail({ params }: Props) {
   const stats = readingStats(item.translatedBody || item.body);
   return (
     <article className="news-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@type": "Article", headline: item.title,
+        description: item.description, datePublished: item.date, dateModified: item.updated || item.date,
+        mainEntityOfPage: siteUrl(`/news/${encodeURIComponent(item.slug)}`), inLanguage: "zh-CN",
+        ...(item.sourceUrl ? { isBasedOn: item.sourceUrl } : { author: { "@type": "Person", name: "Edison Chai", url: siteUrl("/about") } }),
+      }) }} />
       <ViewRecorder kind="news" id={item.slug} />
       <ReadingProgress />
       <Link className="news-back-link" href="/news">← 返回资讯</Link>

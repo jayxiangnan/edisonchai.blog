@@ -1,3 +1,4 @@
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -14,7 +15,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projectRepository.get(slug);
-  return project ? { title: project.title, description: project.summary } : { title: "项目未找到" };
+  return project ? seoPage(`/projects/${encodeURIComponent(project.slug)}`, project.title, project.summary) : { title: "项目未找到" };
 }
 
 function paragraphs(text?: string) {
@@ -62,6 +63,11 @@ export default async function ProjectDetailPage({ params }: Props) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@type": "CreativeWork", name: project.title,
+        description: project.summary, url: siteUrl(`/projects/${encodeURIComponent(project.slug)}`),
+        creator: { "@type": "Person", name: "Edison Chai", url: siteUrl("/about") },
+      }) }} />
       <ViewRecorder kind="projects" id={project.slug} />
       <header className="page-head">
         <div>

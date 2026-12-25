@@ -1,3 +1,4 @@
+import { seoPage } from "@/lib/seo";
 import { RouteButton } from "@/components/ui/route-button";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -8,7 +9,7 @@ import { viewCounts } from "@/lib/page-views";
 import { newsCategories } from "@/lib/news-feeds";
 import { readingStats } from "@/lib/reading-time";
 
-export const metadata: Metadata = { title: "资讯" };
+export const metadata = seoPage("/news", "资讯", "科技、产品与行业资讯的持续整理，提供来源链接与英汉阅读。");
 export const dynamic = "force-dynamic";
 
 export default async function NewsPage({

@@ -1,10 +1,11 @@
+import { seoPage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { publicManagedMemes } from "@/lib/memes/repository";
 import { MemeSubmission } from "@/components/memes/meme-submission";
 import { MemeStudio } from "@/components/memes/meme-studio";
 
-export const metadata: Metadata = { title: "表情包工坊", description: "搜索经典台词，选择插画模板并生成表情包。" };
+export const metadata = seoPage("/projects/memes", "表情包工坊", "搜索经典台词与表情模板，编辑字幕、制作 PNG 和 GIF，管理授权素材。");
 
 export const dynamic = "force-dynamic";
 

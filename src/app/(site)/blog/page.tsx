@@ -1,3 +1,4 @@
+import { seoPage } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -6,10 +7,7 @@ import { categoryCounts } from "@/lib/posts";
 import { BlogExplorer } from "@/components/blog/blog-explorer";
 import { viewCounts } from "@/lib/page-views";
 
-export const metadata: Metadata = {
-  title: "文章",
-  description: "写下技术、学习与生活中的长期思考",
-};
+export const metadata: Metadata = seoPage("/blog", "文章", "写下技术、学习与生活中的长期思考。");
 
 export default function Blog() {
   const items = articles();

@@ -1,3 +1,4 @@
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import { RouteButton } from "@/components/ui/route-button";
 import { SeriesRail } from "@/components/reading/series-rail";
 import Link from "next/link";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { series } = await params;
   const item = readingRepository.get(series);
   if (!item) return { title: "系列未找到" };
-  return { title: item.title, description: item.description };
+  return seoPage(`/reading/${encodeURIComponent(item.slug)}`, item.title, item.description);
 }
 
 export default async function ReadingSeriesPage({ params }: Props) {
@@ -35,6 +36,14 @@ export default async function ReadingSeriesPage({ params }: Props) {
 
   return (
     <div className="reading-detail">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@type": "CreativeWorkSeries", name: series.title,
+        description: series.description, url: siteUrl(`/reading/${encodeURIComponent(series.slug)}`),
+        inLanguage: "zh-CN", hasPart: chapters.map(chapter => ({
+          "@type": "CreativeWork", name: chapter.title,
+          url: siteUrl(`/reading/${encodeURIComponent(series.slug)}/${encodeURIComponent(chapter.slug)}`),
+        })),
+      }) }} />
       <SeriesRail chapters={chapters.map(({ slug, title }) => ({ slug, title }))} />
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-series-head">

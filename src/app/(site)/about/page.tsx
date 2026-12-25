@@ -1,7 +1,8 @@
+import { seoPage } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getProfile } from "@/lib/database/profile";
 
-export const metadata: Metadata = { title: "关于" };
+export const metadata = seoPage("/about", "关于 Edison Chai", "了解 Edison Chai 的软件开发、产品设计与生活记录。");
 
 export default function About() {
   const profile = getProfile();

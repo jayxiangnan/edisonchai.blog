@@ -16,6 +16,10 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { SectionEmpty } from "@/components/ui/section-empty";
 import { LifeMap } from "@/components/home/life-map";
 
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
+import { site } from "@/lib/site";
+export const metadata = seoPage("/", "Edison Chai · 产品、开发与生活记录", "Edison Chai 在银川记录软件开发、产品设计、阅读与生活轨迹，分享项目实践和技术资讯。");
+
 export default function Home() {
   const profile = getProfile();
   const all = articles();
@@ -37,6 +41,12 @@ export default function Home() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@graph": [
+          { "@type": "WebSite", "@id": siteUrl("/#website"), url: siteUrl(), name: site.name, inLanguage: "zh-CN" },
+          { "@type": "Person", "@id": siteUrl("/about#person"), name: "Edison Chai", url: siteUrl("/about"), sameAs: [site.github] },
+        ],
+      }) }} />
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">

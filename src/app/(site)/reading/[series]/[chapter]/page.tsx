@@ -1,3 +1,4 @@
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { series, chapter } = await params;
   const item = readingRepository.chapter(series, chapter);
   if (!item) return { title: "章节未找到" };
-  return { title: `${item.title}`, description: item.summary || undefined };
+  return seoPage(`/reading/${encodeURIComponent(series)}/${encodeURIComponent(item.slug)}`, item.title, item.summary || `连载章节：${item.title}`, "article");
 }
 
 export default async function ReadingChapterPage({ params }: Props) {
@@ -40,6 +41,13 @@ export default async function ReadingChapterPage({ params }: Props) {
 
   return (
     <article className="reading-detail reading-detail-chapter">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({
+        "@context": "https://schema.org", "@type": "Chapter", name: chapter.title,
+        description: chapter.summary || chapter.title, inLanguage: "zh-CN",
+        url: siteUrl(`${seriesHref}/${encodeURIComponent(chapter.slug)}`),
+        isPartOf: { "@type": "CreativeWorkSeries", name: series.title, url: siteUrl(seriesHref) },
+        dateModified: chapter.updated,
+      }) }} />
       <ViewRecorder kind="reading" id={series.slug} />
       <header className="reading-chapter-head">
         <nav className="reading-breadcrumb" aria-label="面包屑">

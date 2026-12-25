@@ -1,3 +1,4 @@
+import { seoPage, jsonLd, siteUrl } from "@/lib/seo";
 import { RouteButton } from "@/components/ui/route-button";
 export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
@@ -28,9 +29,7 @@ export async function generateMetadata({
   const post = article(slug);
   return post
     ? {
-        title: post.title,
-        description: post.description,
-        openGraph: { type: "article", publishedTime: post.date },
+        ...seoPage(`/blog/${encodeURIComponent(post.slug)}`, post.title, post.description, "article"),
       }
     : {};
 }
@@ -48,13 +47,16 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
   const toc = parseHeadings(post.body);
   const { prev, next } = neighbors(slug);
   const related = relatedPosts(post);
-  const jsonLd = {
+  const jsonLdData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    author: { "@type": "Person", name: "Edison" },
+    dateModified: post.updated || post.date,
+    mainEntityOfPage: siteUrl(`/blog/${encodeURIComponent(post.slug)}`),
+    inLanguage: "zh-CN",
+    author: { "@type": "Person", name: "Edison Chai", url: siteUrl("/about") },
   };
 
   return (
@@ -62,7 +64,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
       <ViewRecorder kind="blog" id={post.slug} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(jsonLdData) }}
       />
       <ReadingProgress />
       <header className="article-head">
