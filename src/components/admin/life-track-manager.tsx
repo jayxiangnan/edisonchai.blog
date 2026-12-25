@@ -11,7 +11,7 @@ async function regions(parent: string, signal: AbortSignal): Promise<Region[]> {
   return response.json();
 }
 
-const blank: LifeTrack = { id: "", date: new Date().toISOString().slice(0, 10), title: "", place: "", latitude: null, longitude: null, category: "生活", summary: "", detail: "", published: true };
+const blank: LifeTrack = { id: "", date: "", title: "", place: "", latitude: null, longitude: null, category: "", summary: "", detail: "", published: true };
 
 export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
   const router = useRouter();
@@ -95,7 +95,7 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
       (lon !== null && (!Number.isFinite(lon) || lon < 73 || lon > 135.5))) {
       setBusy(false); setMessage("请填写地点。自定义坐标需同时填写有效的纬度和经度。"); return;
     }
-    const id = form.id || `${form.date}-${crypto.randomUUID().slice(0, 8)}`;
+    const id = form.id || crypto.randomUUID();
     try {
       const response = await fetch("/api/admin/life-track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, id, place, province: p, city: c, district: d, latitude: lat, longitude: lon }) });
       if (!response.ok) {
@@ -116,24 +116,24 @@ export function LifeTrackManager({ entries }: { entries: LifeTrack[] }) {
   return <div className="life-admin">
     <form className="admin-card admin-form" onSubmit={save}>
       <h2>{form.id ? "编辑生活轨迹" : "添加一条生活轨迹"}</h2>
-      <p className="admin-subtitle">填写地点、日期和事件后保存。选择省市区后可补充具体地点。常见城市会自动定位，其他地点可填写经纬度。未定位记录仍会显示在首页记录列表。勾选公开展示后，记录会出现在首页时间线和地图上。</p>
+      <p className="admin-subtitle">仅地点必填，日期和事件信息均可选。选择省市区后可补充具体地点。常见城市会自动定位，其他地点可填写经纬度。未定位记录仍会显示在首页记录列表。勾选公开展示后，记录会出现在首页时间线和地图上。</p>
       <div className="life-form-grid">
-        <div className="field"><label htmlFor="track-date">日期</label><input id="track-date" type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
+        <div className="field"><label htmlFor="track-date">日期（可选）</label><input id="track-date" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} /></div>
         <div className="field"><label htmlFor="track-province">省 / 自治区 / 直辖市</label><select id="track-province" value={province} onChange={e => changeProvince(e.target.value)}><option value="">选择省份</option>{provinces.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field"><label htmlFor="track-city">市 / 自治州</label><select id="track-city" value={city} disabled={!province} onChange={e => changeCity(e.target.value)}><option value="">选择城市</option>{cities.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
         <div className="field"><label htmlFor="track-district">区 / 县（可选）</label><select id="track-district" value={district} disabled={!city} onChange={e => setDistrict(e.target.value)}><option value="">选择区县</option>{districts.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
-        <div className="field"><label htmlFor="track-place">地点补充（可选）</label><input id="track-place" maxLength={120} value={form.place} placeholder="选择地区后可填写具体地点" onChange={e => setForm({ ...form, place: e.target.value })} /></div>
+        <div className="field"><label htmlFor="track-place">具体地点 {province ? "（可选）" : "（未选地区时必填）"}</label><input id="track-place" maxLength={120} value={form.place} placeholder="选择地区后可填写具体地点" onChange={e => setForm({ ...form, place: e.target.value })} /></div>
         {regionError && <p role="alert">{regionError}</p>}
         <div className="field"><label htmlFor="track-latitude">纬度（可选）</label><input id="track-latitude" type="number" step="any" min="-60" max="85" placeholder="例如 37.9283" value={latitude} onChange={(e) => setLatitude(e.target.value)} /></div>
         <div className="field"><label htmlFor="track-longitude">经度（可选）</label><input id="track-longitude" type="number" step="any" min="-180" max="180" placeholder="例如 102.6380" value={longitude} onChange={(e) => setLongitude(e.target.value)} /></div>
-        <div className="field"><label htmlFor="track-category">分类</label><select id="track-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LifeTrack["category"] })}>{["生活", "旅行", "工作", "学习", "纪念"].map((item) => <option key={item}>{item}</option>)}</select></div>
-        <div className="field"><label htmlFor="track-title">事件标题</label><input id="track-title" required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
+        <div className="field"><label htmlFor="track-category">分类（可选）</label><select id="track-category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as LifeTrack["category"] })}><option value="">不分类</option>{["生活", "旅行", "工作", "学习", "纪念"].map((item) => <option key={item}>{item}</option>)}</select></div>
+        <div className="field"><label htmlFor="track-title">事件标题（可选）</label><input id="track-title" maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></div>
       </div>
-      <div className="field"><label htmlFor="track-summary">简短记录</label><textarea id="track-summary" required maxLength={500} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></div>
+      <div className="field"><label htmlFor="track-summary">简短记录（可选）</label><textarea id="track-summary" maxLength={500} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></div>
       <div className="field"><label htmlFor="track-detail">详细内容（可选）</label><textarea id="track-detail" maxLength={5000} value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} /></div>
       <label className="field inline-check"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />公开展示</label>
       <div className="admin-nav"><button className="btn btn-primary" disabled={busy}>{busy ? "保存中…" : "保存轨迹"}</button>{form.id && <button type="button" className="btn btn-secondary" onClick={resetForm}>取消编辑</button>}{message && <span role="status">{message}</span>}</div>
     </form>
-    <div className="admin-card"><h2>已有记录 · {entries.length}</h2>{entries.length ? entries.map((entry) => <div className="life-admin-row" key={entry.id}><div><strong>{entry.title}</strong><p>{entry.date} · {entry.place || "未填写地点"} · {entry.category} · {entry.published ? "公开" : "草稿"}</p></div><div className="admin-nav"><button className="btn btn-secondary btn-sm" onClick={() => edit(entry)}>编辑</button><button className="btn btn-secondary btn-sm" onClick={() => remove(entry.id)}>删除</button></div></div>) : <p className="admin-subtitle">还没有轨迹记录，添加后会按时间展示。</p>}</div>
+    <div className="admin-card"><h2>已有记录 · {entries.length}</h2>{entries.length ? entries.map((entry) => <div className="life-admin-row" key={entry.id}><div><strong>{entry.title || entry.place}</strong><p>{[entry.date, entry.place, entry.category, entry.published ? "公开" : "草稿"].filter(Boolean).join(" · ")}</p></div><div className="admin-nav"><button className="btn btn-secondary btn-sm" onClick={() => edit(entry)}>编辑</button><button className="btn btn-secondary btn-sm" onClick={() => remove(entry.id)}>删除</button></div></div>) : <p className="admin-subtitle">还没有轨迹记录，添加后会按时间展示。</p>}</div>
   </div>;
 }

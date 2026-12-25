@@ -173,10 +173,10 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           {events.length ? <ol className="life-map-timeline">
             {events.map(({ entry }) => <li key={entry.id} className="life-map-timeline-item">
               <span className="life-map-timeline-dot" aria-hidden="true" />
-              <time dateTime={entry.date}>{entry.date}</time>
-              <span className="life-map-event-place">{entry.category} · {entry.place}</span>
-              <h4>{entry.title}</h4>
-              <p>{entry.summary}</p>
+              {entry.date && <time dateTime={entry.date}>{entry.date}</time>}
+              <span className="life-map-event-place">{[entry.category, entry.place].filter(Boolean).join(" · ")}</span>
+              <h4>{entry.title || entry.place}</h4>
+              {entry.summary && <p>{entry.summary}</p>}
               {entry.detail && <details><summary>查看详情</summary><p className="life-map-detail">{entry.detail}</p></details>}
             </li>)}
           </ol> : <div className="life-map-timeline-empty">
@@ -191,8 +191,8 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
       <h3>其他生活记录</h3>
       <p>以下记录尚未设置地图坐标。</p>
       <ul>{unmapped.map(({ entry }) => <li key={entry.id}>
-        <time dateTime={entry.date}>{entry.date}</time> · {entry.place} · <strong>{entry.title}</strong>
-        <p>{entry.summary}</p>{entry.detail && <details><summary>查看详情</summary><p>{entry.detail}</p></details>}
+        {entry.date && <time dateTime={entry.date}>{entry.date}</time>} · {entry.place} · <strong>{entry.title || entry.place}</strong>
+        {entry.summary && <p>{entry.summary}</p>}{entry.detail && <details><summary>查看详情</summary><p>{entry.detail}</p></details>}
       </li>)}</ul>
     </section>}
     </>
