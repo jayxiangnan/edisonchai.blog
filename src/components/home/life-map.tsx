@@ -148,6 +148,11 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     const [x, y] = mapPoint(...cityCoordinates[city]);
     return { city, x, y };
   }));
+  const routePoints = locations
+    .filter(item => item.point && item.entry.date)
+    .sort((a, b) => a.entry.date.localeCompare(b.entry.date))
+    .map(item => item.point!)
+    .filter((point, index, all) => index === 0 || point[0] !== all[index - 1][0] || point[1] !== all[index - 1][1]);
 
   const unmapped = locations.filter(item => !item.point);
   return (
@@ -160,10 +165,25 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           onClickCapture={(event) => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); drag.current = null; } }}>
           <defs>
             <pattern id="china-map-grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="currentColor" strokeOpacity=".08" /></pattern>
+            <pattern id="life-map-dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#79a7c4" /></pattern>
+            <radialGradient id="life-map-fade"><stop offset="0%" stopColor="white" /><stop offset="70%" stopColor="white" stopOpacity=".9" /><stop offset="100%" stopColor="white" stopOpacity=".35" /></radialGradient>
+            <mask id="life-map-dot-mask"><rect width="760" height="520" fill="url(#life-map-fade)" /></mask>
+            <clipPath id="life-map-outline">{chinaMap.map(province => <path key={province.name} d={province.path} clipRule="evenodd" />)}</clipPath>
           </defs>
           <rect width="760" height="520" fill="url(#china-map-grid)" />
-          <g className="china-provinces">
-            {chinaMap.map((province) => <path key={province.name} d={province.path} fillRule="evenodd"><title>{province.name}</title></path>)}
+          <g clipPath="url(#life-map-outline)" mask="url(#life-map-dot-mask)" aria-hidden="true">
+            <rect width="760" height="520" fill="url(#life-map-dots)" />
+          </g>
+          <g className="life-map-routes" aria-hidden="true">
+            {routePoints.slice(1).map((to, index) => {
+              const from = routePoints[index];
+              const dx = to[0] - from[0], dy = to[1] - from[1];
+              const length = Math.hypot(dx, dy);
+              const bend = Math.min(length * .22, 55);
+              const cx = (from[0] + to[0]) / 2 + dy / length * bend;
+              const cy = (from[1] + to[1]) / 2 - dx / length * bend;
+              return <path key={index} d={`M${from[0]} ${from[1]} Q${cx} ${cy} ${to[0]} ${to[1]}`} />;
+            })}
           </g>
           {cities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);

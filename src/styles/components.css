@@ -4292,3 +4292,16 @@ body:has(.reading-status) {
 .life-map-dialog .life-map-feed { overflow: visible; border: 0; background: transparent; }
 .life-map-dialog .life-map-feed-inner { position: static; overflow: visible; padding: 24px; }
 .life-map-dialog-close { position: absolute; top: 14px; right: 16px; border: 0; border-radius: 50%; width: 32px; height: 32px; font-size: 22px; color: var(--text); background: var(--surface-2); cursor: pointer; }
+
+/* Dotted map with chronological routes. */
+.life-home .life-map {
+  background: radial-gradient(ellipse at 52% 45%, #203343 0%, #14212e 55%, #101a25 100%);
+  color: #c2d3e1;
+}
+.life-home .china-map-art { color: #7d9eb5; }
+.life-home .life-map-routes { fill: none; stroke: #ff807c; stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; pointer-events: none; }
+.life-home .china-marker-dot { fill: #ff807c; stroke: #172331; }
+.life-home .china-marker-hit { fill: #ff807c; opacity: .18; }
+.life-home .city-marker-label { fill: #edf4fa; stroke: #14212e; stroke-width: 3.5px; }
+.life-home .is-current-city .china-marker-dot { fill: #ffb547; }
+.life-home .is-current-city .city-marker-label { fill: #ffcb75; }
