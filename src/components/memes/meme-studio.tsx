@@ -6,7 +6,8 @@ import { localMemes, type LocalMeme } from "@/lib/memes/local-library";
 import { searchGiphy, type GiphyItem } from "@/lib/memes/giphy";
 import { drawMeme, defaultCaptionStyle, type CaptionStyle } from "@/lib/memes/render";
 
-export function MemeStudio({ managed }: { managed: MemeTemplate[] }) {
+export function MemeStudio({ managed, initialId }: { managed: MemeTemplate[]; initialId?: string }) {
+  const initial = [...memeTemplates, ...managed].find(item => item.id === initialId) ?? memeTemplates[0];
   const [giphyKey, setGiphyKey] = useState("");
   const [online, setOnline] = useState(false);
   const [onlineQuery, setOnlineQuery] = useState("");
@@ -14,8 +15,8 @@ export function MemeStudio({ managed }: { managed: MemeTemplate[] }) {
   const [onlineStatus, setOnlineStatus] = useState("");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<MemeTemplate>(memeTemplates[0]);
-  const [caption, setCaption] = useState(memeTemplates[0].caption);
+  const [selected, setSelected] = useState<MemeTemplate>(initial);
+  const [caption, setCaption] = useState(initial.caption);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
