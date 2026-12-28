@@ -4403,8 +4403,20 @@ body:has(.reading-status) {
 }
 .life-map-dialog::backdrop {
   background: rgba(160, 174, 186, 0.24);
-  backdrop-filter: blur(32px) saturate(115%);
-  -webkit-backdrop-filter: blur(32px) saturate(115%);
+}
+/* Blur the page layers directly for consistent native-dialog rendering. */
+body:has(.life-map-dialog[open]) .shell,
+body:has(.life-map-dialog[open]) .site-bg {
+  filter: blur(32px) saturate(115%);
+}
+body:has(.life-map-dialog[open]) .site-bg {
+  inset: -40px;
+}
+body:has(.life-map-dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.life-map-dialog[open]) .site-bg { animation: none; }
 }
 .life-map-dialog .life-map-feed-inner { padding: 0; }
 .life-map-dialog .life-map-feed-header { padding: 28px 32px 22px; border-bottom: 1px solid var(--line); }
