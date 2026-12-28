@@ -4451,3 +4451,55 @@ body:has(.life-map-dialog[open]) {
   .life-map-dialog .life-map-timeline-item { padding-left: 18px; }
   .life-map-dialog .life-map-timeline-empty { margin: 20px 20px 24px 25px; }
 }
+
+/* The timeline and its glass backdrop share a short, reversible motion. */
+.life-map-dialog .life-map-dialog-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--text-2);
+  background: transparent;
+  border-color: transparent;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.life-map-dialog .life-map-dialog-close:hover {
+  color: var(--text);
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+}
+.life-map-dialog-close:active { transform: scale(.92); }
+.life-map-dialog[open] {
+  animation: life-dialog-in 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+.life-map-dialog[open]::backdrop {
+  animation: life-backdrop-in 260ms ease-out both;
+}
+.life-map-dialog[open][data-closing="true"] {
+  animation: life-dialog-out 190ms cubic-bezier(.4,0,.6,1) both;
+  pointer-events: none;
+}
+.life-map-dialog[open][data-closing="true"]::backdrop {
+  animation: life-backdrop-out 190ms ease-in both;
+}
+.shell, .site-bg { transition: filter 260ms ease; }
+body:has(.life-map-dialog[open][data-closing="true"]) .shell,
+body:has(.life-map-dialog[open][data-closing="true"]) .site-bg {
+  filter: blur(0) saturate(100%);
+}
+@keyframes life-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes life-dialog-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(6px) scale(.98); }
+}
+@keyframes life-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes life-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .life-map-dialog[open], .life-map-dialog[open]::backdrop,
+  .life-map-dialog[open][data-closing="true"], .life-map-dialog[open][data-closing="true"]::backdrop {
+    animation: none;
+  }
+  .shell, .site-bg, .life-map-dialog .life-map-dialog-close { transition: none; }
+}

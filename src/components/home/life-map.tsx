@@ -61,13 +61,29 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const yearRange = datedYears.length > 1 ? `${datedYears.at(-1)} — ${datedYears[0]}` : datedYears[0];
   const dialog = useRef<HTMLDialogElement>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+  }, []);
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (dialogOpen && !element.open) element.showModal();
     if (!dialogOpen && element.open) element.close();
   }, [dialogOpen]);
-  const closeDialog = () => { dialog.current?.close(); setDialogOpen(false); };
+  const closeDialog = () => {
+    if (closeTimer.current !== null) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dialog.current?.close();
+      return;
+    }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      dialog.current?.close();
+      closeTimer.current = null;
+    }, 190);
+  };
   const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); setDialogOpen(true); };
   const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); setDialogOpen(true); };
   const labels = placeLabels(cities.map(city => {
@@ -145,11 +161,13 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
         <div className="china-map-caption"><span><i className="current-city-legend" /> 当前所在</span><span><i /> 到访城市</span><span><i /> 事件地点</span><small>{cities.length} 座城市 · {mapped.length} 条事件</small></div>
         <div className="china-map-selected" role="status"><strong>{selectedPlace}</strong><span>{events.length} 条事件</span></div>
       </div>
-      <dialog ref={dialog} className="life-map-dialog" aria-label="所选地点的生活时间线"
-        onClose={() => setDialogOpen(false)}
+      <dialog ref={dialog} className="life-map-dialog" data-closing={closing || undefined} aria-label="所选地点的生活时间线"
+        onClose={() => { setDialogOpen(false); setClosing(false); }}
         onCancel={event => { event.preventDefault(); closeDialog(); }}
         onClick={event => { if (event.target === event.currentTarget) closeDialog(); }}>
-        <button type="button" className="life-map-dialog-close" aria-label="关闭事件窗口" onClick={closeDialog}>×</button>
+        <button type="button" className="life-map-dialog-close" aria-label="关闭事件窗口" onClick={closeDialog}>
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+        </button>
       <aside className="life-map-feed">
         <div className="life-map-feed-inner">
           <header className="life-map-feed-header" aria-live="polite">
