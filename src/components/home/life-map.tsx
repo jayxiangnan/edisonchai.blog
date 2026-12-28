@@ -137,7 +137,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           </g>
           {cities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);
-            const label = labels.get(city) ?? { x: 9, y: 4, anchor: "start" as const };
+            const label = labels.get(city) ?? (locations.some(item => item.city === city) ? { x: 9, y: 4, anchor: "start" as const } : undefined);
             return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
               {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
                 <circle className="current-city-wave wave-one" r="18" />
