@@ -47,6 +47,18 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
     if (selectedEvent) return entry.id === selectedEvent || !!(current?.point && point && point[0] === current.point[0] && point[1] === current.point[1]);
     return city === selectedCity;
   }).sort((a, b) => b.entry.date.localeCompare(a.entry.date));
+  const yearGroups = [...new Set(events.map(({ entry }) => entry.date.slice(0, 4) || "未注明年份"))]
+    .map(year => ({ year, items: events.filter(({ entry }) => (entry.date.slice(0, 4) || "未注明年份") === year) }));
+  const coordinates = current?.point
+    ? locatePlace(current.entry.place, current.entry.longitude, current.entry.latitude)
+    : cityCoordinates[selectedCity];
+  const formatCoordinate = (value: number, positive: string, negative: string) => {
+    const absolute = Math.abs(value);
+    const minutes = Math.round((absolute % 1) * 60);
+    return `${Math.floor(absolute) + Math.floor(minutes / 60)}°${String(minutes % 60).padStart(2, "0")}′${value >= 0 ? positive : negative}`;
+  };
+  const datedYears = yearGroups.map(group => group.year).filter(year => /^\d{4}$/.test(year));
+  const yearRange = datedYears.length > 1 ? `${datedYears.at(-1)} — ${datedYears[0]}` : datedYears[0];
   const dialog = useRef<HTMLDialogElement>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   useEffect(() => {
@@ -141,21 +153,28 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
       <aside className="life-map-feed">
         <div className="life-map-feed-inner">
           <header className="life-map-feed-header" aria-live="polite">
-            <span className="life-map-feed-eyebrow">LIFE TIMELINE</span>
-            <h3>{selectedPlace}</h3>
+            <span className="life-map-feed-eyebrow">05 / 时间节点</span>
+            <div className="life-map-place-heading">
+              <h3>{selectedPlace}</h3>
+              {coordinates && <span className="life-map-coordinates">{formatCoordinate(coordinates[1], "N", "S")} {formatCoordinate(coordinates[0], "E", "W")}</span>}
             {selectedCity === currentCity && !selectedEvent && <span className="life-current-badge">当前所在</span>}
-            <p>{events.length ? `共 ${events.length} 条生活事件` : "已到访 · 暂无事件记录"}</p>
+            </div>
+            <p className="life-map-meta"><span>共 {events.length} 条时间记录</span>{yearRange && <span>{yearRange}</span>}<span>来源 · 生活轨迹</span></p>
           </header>
-          {events.length ? <ol className="life-map-timeline">
-            {events.map(({ entry }) => <li key={entry.id} className="life-map-timeline-item">
+          {events.length ? yearGroups.map(({ year, items }) => <section className="life-map-year" key={year}>
+            <div className="life-map-year-heading"><span>{year}</span><span>{String(items.length).padStart(2, "0")} 条</span></div>
+            <ol className="life-map-timeline">
+            {items.map(({ entry }) => <li key={entry.id} className="life-map-timeline-item">
               <span className="life-map-timeline-dot" aria-hidden="true" />
-              {entry.date && <time dateTime={entry.date}>{entry.date}</time>}
-              <span className="life-map-event-place">{[entry.category, displayMapCity(entry.place, entry.city)].filter(Boolean).join(" · ")}</span>
+              <div className="life-map-event-meta">
+                {entry.date ? <time dateTime={entry.date}>{entry.date.replaceAll("-", ".")}</time> : <span>日期未填写</span>}
+                {entry.category && <span className="life-map-event-tag">{entry.category}</span>}
+              </div>
               <h4>{entry.title || displayMapCity(entry.place, entry.city)}</h4>
               {entry.summary && <p>{entry.summary}</p>}
               {entry.detail && <details><summary>查看详情</summary><p className="life-map-detail">{entry.detail}</p></details>}
             </li>)}
-          </ol> : <div className="life-map-timeline-empty">
+          </ol></section>) : <div className="life-map-timeline-empty">
             <span className="life-map-timeline-dot" aria-hidden="true" />
             <h4>故事等待记录</h4>
             <p>在后台添加该地点的生活事件和日期后，时间线会显示在这里。</p>
