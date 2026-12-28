@@ -4401,7 +4401,11 @@ body:has(.reading-status) {
   max-height: min(86dvh, 820px);
   border-radius: 22px;
 }
-.life-map-dialog::backdrop { background: #080f1b80; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.life-map-dialog::backdrop {
+  background: rgba(8, 15, 27, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 .life-map-dialog .life-map-feed-inner { padding: 0; }
 .life-map-dialog .life-map-feed-header { padding: 28px 32px 22px; border-bottom: 1px solid var(--line); }
 .life-map-dialog .life-map-feed-eyebrow { display: flex; align-items: center; gap: 14px; font-size: 12px; padding-right: 44px; }
