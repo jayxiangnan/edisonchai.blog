@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 import { isAuthenticated } from "@/lib/auth/session";
 import { lifeTrackRepository, lifeTrackSchema } from "@/lib/life-track";
 import { geocodeCity } from "@/lib/geocode-city";
-import { displayMapCity } from "@/lib/life-map-places";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "请检查填写内容" }, { status: 400 });
   const entry = parsed.data;
   if (entry.latitude == null && entry.longitude == null) {
-    const coordinates = await geocodeCity(displayMapCity(entry.place, entry.city));
+    const coordinates = await geocodeCity(entry);
     if (coordinates) [entry.longitude, entry.latitude] = coordinates;
   }
   lifeTrackRepository.save(entry);
