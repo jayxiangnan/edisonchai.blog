@@ -86,7 +86,8 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   };
   const selectCity = (city: string) => { setSelectedCity(city); setSelectedEvent(null); setDialogOpen(true); };
   const selectEvent = (entry: LifeTrack) => { setSelectedEvent(entry.id); setDialogOpen(true); };
-  const labels = placeLabels(cities.map(city => {
+  const labelCities = [...new Set([...locations.flatMap(({ city }) => city ? [city] : []), ...cities])];
+  const labels = placeLabels(labelCities.map(city => {
     const [x, y] = mapPoint(...cityCoordinates[city]);
     return { city, x, y };
   }));
@@ -136,7 +137,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
           </g>
           {cities.map((city) => {
             const point = mapPoint(...cityCoordinates[city]);
-            const label = labels.get(city);
+            const label = labels.get(city) ?? { x: 9, y: 4, anchor: "start" as const };
             return <g key={city} className={`china-marker city-marker${city === currentCity ? " is-current-city" : ""}${selectedCity === city && !selectedEvent ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={city === currentCity ? `${city}，当前所在城市` : city} aria-pressed={selectedCity === city && !selectedEvent} onClick={() => selectCity(city)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectCity(city); } }}>
               {city === currentCity && <g className="current-city-beacon" aria-hidden="true">
                 <circle className="current-city-wave wave-one" r="18" />
