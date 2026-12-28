@@ -33,9 +33,11 @@ function placeLabels(points: { city: string; x: number; y: number }[]) {
 export function LifeMap({ entries }: { entries: LifeTrack[] }) {
 
   const locations = entries.map((entry) => {
-    const coordinates = locatePlace(entry.place, entry.longitude, entry.latitude);
     const city = resolveMapCity(entry.city || "") || resolveMapCity(entry.place);
-    return { entry, city, point: coordinates ? mapPoint(...coordinates) : null };
+    // A recognized city uses one canonical map point, including older records
+    // whose saved coordinates may refer to a different location.
+    const coordinates = city ? cityCoordinates[city] : locatePlace(entry.place, entry.longitude, entry.latitude);
+    return { entry, city, coordinates, point: coordinates ? mapPoint(...coordinates) : null };
   });
   const mapped = locations.filter((item) => item.point !== null);
   const [selectedCity, setSelectedCity] = useState(currentCity);
@@ -50,7 +52,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
   const yearGroups = [...new Set(events.map(({ entry }) => entry.date.slice(0, 4) || "未注明年份"))]
     .map(year => ({ year, items: events.filter(({ entry }) => (entry.date.slice(0, 4) || "未注明年份") === year) }));
   const coordinates = current?.point
-    ? locatePlace(current.entry.place, current.entry.longitude, current.entry.latitude)
+    ? current.coordinates
     : cityCoordinates[selectedCity];
   const formatCoordinate = (value: number, positive: string, negative: string) => {
     const absolute = Math.abs(value);
@@ -149,10 +151,7 @@ export function LifeMap({ entries }: { entries: LifeTrack[] }) {
               {label && <text className="city-marker-label" x={label.x} y={label.y} textAnchor={label.anchor}>{city}</text>}
             </g>;
           })}
-          {mapped.filter(({ city, entry }) => {
-            const located = locatePlace(entry.place, entry.longitude, entry.latitude);
-            return !city || !located || located[0] !== cityCoordinates[city][0] || located[1] !== cityCoordinates[city][1];
-          }).map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${displayMapCity(entry.place, entry.city)}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
+          {mapped.filter(({ city }) => !city).map(({ entry, point }) => point && <g key={entry.id} className={`china-marker${selectedEvent === entry.id ? " is-selected" : ""}`} transform={`translate(${point[0]} ${point[1]})`} role="button" tabIndex={0} aria-label={`${displayMapCity(entry.place, entry.city)}：${entry.title}`} aria-pressed={selectedEvent === entry.id} onClick={() => selectEvent(entry)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectEvent(entry); } }}>
             <circle className="china-marker-hit" r="12" /><circle className="china-marker-dot" r="5" />
             <title>{displayMapCity(entry.place, entry.city)}</title>
           </g>)}
