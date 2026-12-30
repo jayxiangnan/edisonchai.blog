@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ContributionCalendar } from "@/lib/github-contributions";
 
 type Cell = {
@@ -58,6 +58,14 @@ function labelFor(date: string) {
 
 export function ContributionHeatmap({ calendar }: { calendar: ContributionCalendar }) {
   const [tip, setTip] = useState<Tooltip | null>(null);
+  const [fullYear, setFullYear] = useState(false);
+  const scrollArea = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (fullYear && scrollArea.current) {
+      scrollArea.current.scrollLeft = scrollArea.current.scrollWidth;
+    }
+  }, [fullYear]);
 
   const start = day(calendar.days[0].date);
   const firstDay = new Date(start);
@@ -77,6 +85,7 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
 
   // 补齐到整周，Today 之后的日期用占位格
   const totalWeeks = Math.ceil((calendar.days.length + start.getUTCDay()) / 7);
+  const recentStart = Math.max(0, totalWeeks - 13);
   const byDate = new Map(calendar.days.map((d) => [d.date, d]));
   const cells: Cell[] = [];
   const cursor = new Date(firstDay);
@@ -128,14 +137,21 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
   }, [tip]);
 
   return (
-    <div className="heat-wrap" onClick={() => setTip(null)}>
+    <div className="contribution-calendar" data-full-year={fullYear} onClick={() => setTip(null)}>
+      <div className="heat-mobile-toolbar">
+        <span>{fullYear ? "过去一年" : "最近 13 周"}</span>
+        <button type="button" aria-pressed={fullYear} onClick={() => setFullYear(!fullYear)}>
+          {fullYear ? "收起" : "查看全年"}
+        </button>
+      </div>
+    <div className="heat-wrap">
       <div className="heat-days" aria-hidden="true">
         <span>周一</span>
         <span>周三</span>
         <span>周五</span>
       </div>
-      <div className="heat-body">
-        <div className="heat-months" aria-hidden="true">
+        <div className="heat-body" ref={scrollArea}>
+        <div className="heat-months heat-months-full" aria-hidden="true">
           {months.map((m) => (
             <span
               key={`${m.label}-${m.column}`}
@@ -143,6 +159,11 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
             >
               {m.label}
             </span>
+          ))}
+        </div>
+        <div className="heat-months heat-months-recent" aria-hidden="true">
+          {months.filter(m => m.column >= recentStart).map(m => (
+            <span key={`${m.label}-${m.column}`} style={{ left: `calc(${m.column - recentStart} * (var(--cell) + var(--gap)))` }}>{m.label}</span>
           ))}
         </div>
         <div
@@ -157,6 +178,7 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
               disabled={c.count === undefined}
               tabIndex={c.key === today ? 0 : -1}
               data-level={c.level ?? undefined}
+              data-week={Math.floor(index / 7) < recentStart ? "earlier" : "recent"}
               className={
                 [c.today ? "is-today" : "", c.future ? "is-future" : ""]
                   .filter(Boolean)
@@ -201,6 +223,7 @@ export function ContributionHeatmap({ calendar }: { calendar: ContributionCalend
           <strong className="heat-tooltip-count">{`${tip.count ?? 0} 次贡献`}</strong>
         </div>
       )}
+    </div>
     </div>
   );
 }
